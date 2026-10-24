@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1001,
+    "name": "普通怪",
+    "max_health": 24,
+    "speed": 2,
+    "damage_per_second": 3,
+    "attack_range": 2.2,
+    "color": "#FF664A",
+    "visual_scale": 1
+  },
+  {
+    "id": 1002,
+    "name": "快速怪",
+    "max_health": 18,
+    "speed": 4.5,
+    "damage_per_second": 2,
+    "attack_range": 2.2,
+    "color": "#70C9FF",
+    "visual_scale": 0.8
+  }
+]

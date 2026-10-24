@@ -1,0 +1,5 @@
+{
+  "name": "ArenaDemo.Tests.PlayMode",
+  "references": ["ArenaDemo.Runtime", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Unity.InputSystem"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,49 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/MemoryCaptures/
+/Recordings/
+# Local IDE and AI configuration
+/.vs/
+/.vscode/
+/.idea/
+/.cursor/
+/.codex/
+/.agents/
+# Generated solution/project files (keep Tools binaries)
+/*.csproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.unityproj
+/*.tmp
+/*.opendb
+/*.VC.db
+# Unity crash/debug output
+sysinfo.txt
+*.stacktrace
+/[Cc]rashReports/
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Private local configuration and signing credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.keystore
+*.jks
+credentials.json
+secrets.json

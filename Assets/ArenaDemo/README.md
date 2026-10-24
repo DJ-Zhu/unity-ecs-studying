@@ -1,0 +1,65 @@
+# 圆域 · 守卫基地
+
+一个延续现有六个 ECS 系统的小型学习试玩。Unity 6000.6.1f1 / Entities 6.6.0。
+
+## 打开与操作
+
+1. 打开 `Assets/ArenaDemo/Scenes/ArenaDemo.unity`，或菜单 **Arena Demo > Open Playable Scene**。
+2. Game 窗口选择 **Full HD (1920x1080)**，点击 Unity 的 Play。
+3. 移动鼠标控制绿色圆圈，无需点击。鼠标投射到场地之外时停止伤害。
+4. **R** 或右侧“重新开始”按钮重开；沿用配置中的种子。
+
+中央青色立方体是基地，橙红色为普通怪，较小的蓝色为快速怪，受圆圈影响时变黄。界面显示基地血量、波次、存活/消灭数、倒计时和胜负。
+
+关卡资源：`Config/DefaultLevel.asset`，已挂在场景 `Arena Demo` 对象的 `ArenaBootstrap.config` 上。
+默认 50×50 场地；半径 5；基地血量 200；圆圈每秒伤害 12；种子 20260918。普通怪为 24 HP、速度 2、基地 DPS 3；快速怪为 18 HP、速度 3.5、基地 DPS 2；攻击距离均为 2.2。
+第一波等待 5 秒生成 10 只，第二波在上一波计划时间之后 15 秒生成 40 只。按对局游戏时间计算，第二波不等待第一波清空。
+
+怪物和波次配置在项目根目录 `DataTables/Data/` 下的 `Monsters.xlsx`、`Waves.xlsx`、`WaveGroups.xlsx` 分别维护，保存后运行 `DataTables/Generate.cmd` 导出。结构、表登记和枚举分别在 `DataTables/Defines/__beans__.xlsx`、`__tables__.xlsx`、`__enums__.xlsx` 维护。第一波 8 普通 + 2 快速，第二波 30 普通 + 10 快速。流程说明见 [怪物配置与 ECS 数据流](Docs/怪物配置与ECS数据流.md) 和 [导表说明](../../DataTables/README.md)。
+
+## 从哪里开始学
+
+完成基础试玩后的候选路线见 [玩法扩展与 ECS 学习建议](Docs/玩法扩展与ECS学习建议.md)。该文档是可调整的讨论记录，后续内容和顺序由项目作者决定。
+
+建议按这个顺序阅读，先改一条规则再运行：
+
+1. `Runtime/ArenaComponents.cs`：实体上保存什么数据。Enemy 是标签，Health 是数据，PlayerCircle 是输入状态。
+2. `Runtime/CircleDamageSystem.cs`：最小的一条完整 ECS 规则，中心距离的平方与半径平方比较，然后扣除 DPS × DeltaTime。
+3. `Runtime/WaveSpawnSystem.cs` 与 `Runtime/ArenaSimulation.cs`：计时、创建实体、保存随机状态、四边等概率采样。
+4. `Runtime/ArenaBootstrap.cs` / `ArenaPointer.cs`：场景入口、鼠标射线与地面相交、写入组件、重开清理。
+5. `Runtime/ArenaView.cs` / `ArenaHud.cs`：读取 ECS 数据后显示，不决定移动、伤害或胜负。
+
+运行顺序由系统的 UpdateAfter / UpdateBefore 声明：
+
+刷怪 → 移动 → 圆圈伤害 → 清理死亡 → 攻击基地 → 胜负判定。
+
+怪物没有 MonoBehaviour 玩法逻辑。Entity 中的 LocalTransform 是位置来源，GameObject 胶囊只是同步外观。
+当前最多 50 只，直接遍历和少量 GameObject 足够。没有引入 Jobs、复杂索引、Entities Graphics 或通用框架。
+
+## PCG 边界
+
+目前只生成出生位置，不随机改变波次数量或时间。
+每次开局用配置种子初始化随机状态；生成一波后把状态存回 GameState，下一波继续这个序列。
+相同配置和种子重现两波全部 50 个出生点。重开不会重新抽取种子。
+生成点位于四条边上；随后同帧移动系统可能已让怪物向内移动一小步，因此截图中的中心不必仍精确在边界上。
+
+## 最近验证（2026-10-22）
+
+多怪物与配置接入后，19 项 EditMode 测试、49 项生命周期检查和真实场景 PlayMode 均通过。第一波 5.0029 秒，第二波 20.0050 秒；守住基地获胜、不攻击失败、R 与 HUD 重开均通过。1080p 截图中场地完整、两种怪物可区分。详见 [本次验证与数据流](Docs/怪物配置与ECS数据流.md)。
+
+## 初版验证记录（2026-09-18，数值结果为历史记录）
+
+- EditMode：8 项真实 ECS World 测试，通过。包含 5/20 秒与 10/40 数量、第一波存活时第二波生成、两波 50 个边缘点及种子复现、四边采样、圆心边界、DPS × 时间、移动停止距离、基地攻击、死亡顺序、胜负与重开隔离。
+- PlayMode：加载实际试玩场景，通过 Input System 注入鼠标和 R 键，跑通获胜、失败、重开和怪物外观清理。没有直接修改怪物血量或胜负来制造通过结果。
+- 自动试玩使用 3 倍游戏时间以缩短测试；退出测试恢复原时间倍率。正常 Play 为 1 倍。测试记录中的秒数均为对局游戏时间。
+- 一次实际记录：第一波 5.002 秒；第二波 20.005 秒（第一波还剩 2 只）；37.162 秒消灭 50 只并获胜，基地剩余约 111；不攻击在 24.902 秒失败。
+- 1920×1080 实际截图检查：场地完整、两侧界面不挡场地、圆圈与基地可见，胜利/失败状态可读。
+- 普通 Play 额外核验时间倍率为 1，并向 Game 视图发送真实鼠标按下/松开事件点击“重新开始”：从失败恢复至 Playing，基地血量恢复 200，计时与波次重新开始。
+
+证据保存在项目 `Logs/ArenaValidation/`：EditMode / PlayMode JSON、`play-evidence.txt` 与波次/胜利/失败/重开 PNG。
+重新运行：**Window > General > Test Runner**，分别在 EditMode / PlayMode 运行 `ArenaDemo.Tests`。
+
+这是一段用于学习和验证规则的试玩，尚未做策略平衡。当前数值下把圆圈守在基地附近可以获胜；塔防建造、肉鸽选择、程序生成波次组合都留待后续。
+
+`Editor/ArenaSceneSetup.cs` 是一次性创建场景与资源的小工具；场景已经保存，运行游戏不会重新生成或覆盖它。
+开始本次工作时未命名的原场景已另存为 `Assets/Scenes/BeforeArenaDemo.unity`，原有 SampleScene 也保留。

@@ -1,0 +1,6 @@
+{
+  "name": "ArenaDemo.Runtime",
+  "rootNamespace": "ArenaDemo",
+  "references": ["Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Unity.InputSystem", "Luban.Runtime"],
+  "autoReferenced": true
+}

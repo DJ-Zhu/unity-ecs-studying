@@ -1,0 +1,6 @@
+{
+  "name": "ArenaDemo.Tests.Editor",
+  "references": ["ArenaDemo.Runtime", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Luban.Runtime"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
