@@ -47,3 +47,7 @@ Desktop.ini
 *.jks
 credentials.json
 secrets.json
+# Runtime logs and Excel temporary locks
+*.log
+~$*.xlsx
+~$*.xls
