@@ -12,12 +12,16 @@
 中央青色立方体是基地，橙红色为普通怪，较小的蓝色为快速怪，受圆圈影响时变黄。界面显示基地血量、波次、存活/消灭数、倒计时和胜负。
 
 关卡资源：`Config/DefaultLevel.asset`，已挂在场景 `Arena Demo` 对象的 `ArenaBootstrap.config` 上。
-默认 50×50 场地；半径 5；基地血量 200；圆圈每秒伤害 12；种子 20260918。普通怪为 24 HP、速度 2、基地 DPS 3；快速怪为 18 HP、速度 3.5、基地 DPS 2；攻击距离均为 2.2。
+默认 50×50 场地；半径 5；基地血量 200；圆圈每秒伤害 12；种子 20260918。普通怪为 24 HP、速度 2、基地 DPS 3；快速怪为 18 HP、速度 4.5、基地 DPS 2；攻击距离均为 2.2。
 第一波等待 5 秒生成 10 只，第二波在上一波计划时间之后 15 秒生成 40 只。按对局游戏时间计算，第二波不等待第一波清空。
 
-怪物和波次配置在项目根目录 `DataTables/Data/` 下的 `Monsters.xlsx`、`Waves.xlsx`、`WaveGroups.xlsx` 分别维护，保存后运行 `DataTables/Generate.cmd` 导出。结构、表登记和枚举分别在 `DataTables/Defines/__beans__.xlsx`、`__tables__.xlsx`、`__enums__.xlsx` 维护。第一波 8 普通 + 2 快速，第二波 30 普通 + 10 快速。流程说明见 [怪物配置与 ECS 数据流](Docs/怪物配置与ECS数据流.md) 和 [导表说明](../../DataTables/README.md)。
+怪物属性在项目根目录 `DataTables/Data/Monsters.xlsx` 维护，保存后运行 `DataTables/Generate.cmd`。关卡波次直接编辑 `Resources/ArenaLevels/level_1.json`：第一波 8 普通 + 2 快速，第二波 30 普通 + 10 快速；数组顺序就是生成顺序。`DefaultLevel.asset.levelId` 选择对应的 `level_{id}.json`。Luban 定义表现在仅维护怪物。字段、加载校验和新增关卡说明见 [导表与 JSON 说明](../../DataTables/README.md) 及 [怪物配置与 ECS 数据流](Docs/怪物配置与ECS数据流.md)。
 
 ## 从哪里开始学
+
+PCG 上下文查看入口：**Arena Demo > PCG > 查看生成上下文**。窗口支持填写参数并复制返回 JSON；菜单与 MCP 共用参数和 C# 实现。详见 [生成上下文工具](Docs/生成上下文工具.md)。
+
+PCG 候选校验入口：**Arena Demo > PCG > 校验候选关卡**。输入 Context、Intent 和候选 JSON，得到结构化静态报告及独立输入快照。项目根目录 `Pcg/Examples/` 有错误/修正示例；详见 [操作与验收说明](Docs/PCG候选静态校验.md)。
 
 完成基础试玩后的候选路线见 [玩法扩展与 ECS 学习建议](Docs/玩法扩展与ECS学习建议.md)。该文档是可调整的讨论记录，后续内容和顺序由项目作者决定。
 
@@ -34,7 +38,7 @@
 刷怪 → 移动 → 圆圈伤害 → 清理死亡 → 攻击基地 → 胜负判定。
 
 怪物没有 MonoBehaviour 玩法逻辑。Entity 中的 LocalTransform 是位置来源，GameObject 胶囊只是同步外观。
-当前最多 50 只，直接遍历和少量 GameObject 足够。没有引入 Jobs、复杂索引、Entities Graphics 或通用框架。
+默认关卡共 50 只，直接遍历和少量 GameObject 足够。没有引入 Jobs、复杂索引、Entities Graphics 或通用框架。
 
 ## PCG 边界
 
@@ -43,7 +47,15 @@
 相同配置和种子重现两波全部 50 个出生点。重开不会重新抽取种子。
 生成点位于四条边上；随后同帧移动系统可能已让怪物向内移动一小步，因此截图中的中心不必仍精确在边界上。
 
-## 最近验证（2026-10-22）
+## PCG 候选静态校验验证（2026-10-31）
+
+75 项 EditMode、1 项真实场景 PlayMode 回归通过。菜单与 Pipeline 均完成错误候选到修正候选的校验，结构化报告与输入快照一致。此结果验证静态工具和现有试玩，尚未实现任意候选的自动实机评估。详见 [本轮验收记录](Docs/PCG候选静态校验.md)。
+
+## 关卡 JSON 迁移验证（2026-10-31）
+
+43 项 EditMode 测试、50 项生命周期检查和真实场景 PlayMode 通过。默认波次在约 5 秒、20 秒生成，获胜、失败和重开正常；怪物数据与固定种子下的生成顺序保持一致。导表与 PCG 上下文工具通过验证。完整范围、结果与证据位置见 [关卡 JSON 迁移记录](Docs/关卡JSON迁移计划.md)。
+
+## 迁移前历史验证（2026-10-22）
 
 多怪物与配置接入后，19 项 EditMode 测试、49 项生命周期检查和真实场景 PlayMode 均通过。第一波 5.0029 秒，第二波 20.0050 秒；守住基地获胜、不攻击失败、R 与 HUD 重开均通过。1080p 截图中场地完整、两种怪物可区分。详见 [本次验证与数据流](Docs/怪物配置与ECS数据流.md)。
 

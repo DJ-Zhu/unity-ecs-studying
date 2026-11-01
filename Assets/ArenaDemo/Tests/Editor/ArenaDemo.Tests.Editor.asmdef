@@ -1,6 +1,8 @@
 {
   "name": "ArenaDemo.Tests.Editor",
-  "references": ["ArenaDemo.Runtime", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Luban.Runtime"],
+  "references": ["ArenaDemo.Runtime", "ArenaDemo.Editor", "Unity.Pipeline", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Luban.Runtime"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

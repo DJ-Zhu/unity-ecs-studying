@@ -1,28 +1,35 @@
-# 怪物与波次配置
+# 怪物表与关卡 JSON
 
-日常修改 `Data/Monsters.xlsx`、`Data/Waves.xlsx`、`Data/WaveGroups.xlsx`，保存后双击 `Generate.cmd`。每个文件只有一个同名 Sheet。回到 Unity 等待导入和编译，再开局或按 R 重开。
+怪物属性在 `Data/Monsters.xlsx` 的同名 Monsters 子表维护，保存后双击 `Generate.cmd`。波次在 `Assets/ArenaDemo/Resources/ArenaLevels/level_1.json` 直接维护，无需导表。旧 Waves / WaveGroups Excel 及对应生成产物已移除。
 
-| 文件 / Sheet | 一行表示什么 | 主要字段 |
-| --- | --- | --- |
-| Monsters.xlsx / Monsters | 一种怪物 | id、name、max_health、speed、damage_per_second、attack_range、color、visual_scale |
-| Waves.xlsx / Waves | 一波 | id、level_id、order、delay |
-| WaveGroups.xlsx / WaveGroups | 一波中的一种怪物组合 | id、wave_id、monster_id、count |
+`Assets/ArenaDemo/Config/DefaultLevel.asset` 保留场地、基地、圆圈、种子与 `levelId`。运行时按此 ID 加载 `ArenaLevels/level_{id}`，文件内 `levelId` 必须一致。
 
-第一波的 delay 从开局算；之后从上一波的计划生成时间算。`order` 在同一关卡内从 1 连续递增；`WaveGroups.id` 决定同波各组合的生成顺序。ID 是稳定引用，不是 Excel 行号。
+```json
+{
+  "schemaVersion": 1,
+  "levelId": 1,
+  "waves": [
+    { "delaySeconds": 5, "groups": [{ "monsterId": 1001, "count": 8 }, { "monsterId": 1002, "count": 2 }] },
+    { "delaySeconds": 15, "groups": [{ "monsterId": 1001, "count": 30 }, { "monsterId": 1002, "count": 10 }] }
+  ]
+}
+```
 
-当前关卡 1：第一波等 5 秒，8 普通怪 + 2 快速怪；第二波再等 15 秒，30 普通怪 + 10 快速怪。普通怪为 24 HP、速度 2、基地 DPS 3；快速怪为 18 HP、速度 4.5、基地 DPS 2；攻击距离均为 2.2。快速怪使用蓝色和 0.8 倍外观。
+`waves` 与 `groups` 数组顺序就是逻辑顺序，不排序。第一波 delaySeconds 从开局算，其后从上一波计划生成时间算，第二波不等待清场。monsterId 引用怪物表的稳定 ID；count 是正整数。当前只支持 schemaVersion 1。
 
-新增一种只有数值差别的怪物：在 Monsters 增加新 ID，在 WaveGroups 中引用它。无需新增移动或伤害系统。独特技能需要对应的组件和系统，配置不会自动创造行为。
+当前普通怪 24 HP、速度 2、基地 DPS 3；快速怪 18 HP、速度 4.5、基地 DPS 2；攻击距离均为 2.2，快速怪为蓝色、0.8 倍外观。
+
+新增数值怪物时，在 Monsters 增加一行与新 ID，导表后在关卡 groups 引用它。新增关卡时复制 JSON，修改文件名和 levelId，再在基础配置中选择 ID。独特技能仍需要组件与系统。
 
 ## 导表流程
 
-`Excel → Luban → 生成的 C# 类型 + JSON → ArenaContent → 对局 ECS Buffer → 怪物实例组件`
+`Monsters Excel → Luban → 怪物目录`，与 `ArenaLevels/level_{id}.json → LevelJson` 汇合至 `ArenaContent → 对局 ECS Buffer → 怪物实例组件`。
 
-- `Defines/__beans__.xlsx`：记录结构与字段类型，维护 MonsterConfig、WaveConfig、WaveGroupConfig。
+- `Defines/__beans__.xlsx`：记录结构与字段类型，仅维护 MonsterConfig。
 - `Defines/__tables__.xlsx`：登记表名、记录类型、数据文件、主键和导出分组。
 - `Defines/__enums__.xlsx`：枚举名称与枚举项。目前没有枚举，因此只提供表头模板。
 - `luban.conf`：关联以上三张定义表，数据目录为 `Data`，目标为客户端。
-- `Generate.ps1`：先导出至 `Logs/LubanExport`，Luban 返回成功后复制到 Unity。`-ValidateOnly` 只生成和检查，不发布。
+- `Generate.ps1`：先导出至 `Logs/LubanExport/{本次唯一ID}`，Luban 返回成功后复制到 Unity。`-ValidateOnly` 只生成和检查，不发布。
 - `Assets/ArenaDemo/Runtime/Generated`：生成代码，不手改。
 - `Assets/ArenaDemo/Resources/ArenaTables`：生成 JSON，不作为日常手改入口。
 - `Assets/ArenaDemo/Config/DefaultLevel.asset`：选择 levelId，并维护场地、基地和圆圈参数。
@@ -49,9 +56,9 @@
 
 常用列在左侧：B 列 `full_name` 是结构名，C 列 `name` 是字段名，D 列 `type` 是类型，E 列 `comment` 是字段说明。一个结构占多行，仅首行填写 `full_name`，后续行留空，表示继续添加这个结构的字段。
 
-例如 WaveGroupConfig 的 `wave_id` 为 `int#ref=TbWave`，`monster_id` 为 `int#ref=TbMonster`。这会在导出时检查引用的 ID 是否存在。
+关卡 JSON 中的怪物引用由 `ArenaContent.FromLevel` 对照怪物目录检查，不再由 Luban 波次表引用检查。
 
-给怪物增加字段：在 MonsterConfig 的最后一个字段后、WaveConfig 开始前插入一行，填写字段名和类型；再在 `Monsters.xlsx` 添加同名数据列并填值。右侧的父类、值类型、别名、标签等高级选项当前均留空。
+给怪物增加字段：在 MonsterConfig 的最后一个字段后增加一行，填写字段名和类型；再在 `Monsters.xlsx` 添加同名数据列并填值。右侧的父类、值类型、别名、标签等高级选项当前均留空。
 
 ### enum：枚举有哪些选项
 
@@ -67,7 +74,7 @@
 powershell -NoProfile -ExecutionPolicy Bypass -File .\DataTables\Generate.ps1 -ValidateOnly
 ```
 
-Luban 在导表时检查字段类型、重复主键和引用；`ArenaContent` 在开局前检查正数、有限值、颜色、连续波次、空波和攻击距离。导表成功不等于玩法校验通过，更不等于平衡性合格。配置无效时开局会报告具体错误，已有对局会保留。
+Luban 在导表时检查字段类型、重复主键和引用；`ArenaContent` 在开局前检查正数、有限值、颜色、JSON 版本与字段类型、空波/组合、怪物引用、总数溢出和攻击距离。导表成功不等于玩法校验通过，更不等于平衡性合格。配置无效时开局会报告具体错误，已有对局会保留。
 
 运行中的实体只修改自己的 HP、位置等状态，不会回写 Excel 或 JSON。重新导表也不会改变已经创建的对局；下一次开局读取新数据。编辑器内导入会触发 Unity 的正常资源/脚本重载，因此建议退出 Play 后导表。
 
@@ -82,3 +89,9 @@ Luban 在导表时检查字段类型、重复主键和引用；`ArenaContent` �
 工具丢失时，从上面的固定版本发布页下载 `Luban.7z`，解压到 `Tools/Luban`，保证 `Tools/Luban/Luban/Luban.dll` 存在。不要把 Luban 的输出目录指向手写 Runtime 源码目录。
 
 这次只建立配置基础。AI 生成候选配置、调用 Unity、收集报告并修复的自动循环尚未接入。
+
+## 程序与测试入口
+
+`LevelJson.Load(id)` 读取 Resources；`LevelJson.Parse(json, id)` 做必要字段与类型检查并返回普通 C# `LevelData`；`LevelJson.Validate(data, id)` 校验内存候选。`ArenaContent.FromLevel(tables, data, id, halfSize)` 组合目录、校验怪物引用后转换为 ECS 所需的平坦数据。两种开局实现继续统一调用 `ArenaContent.Load(LevelConfig)`，加载失败不会清除原对局。
+
+运行时不限制必须 2～5 波或生成数量区间，这些属于 PCG 工具规则。验证入口为 Test Runner 的 `MonsterConfigTests`、`ArenaSimulationTests`、`GenerationContextTests` 和 PlayMode 场景测试。导表只检查怪物表；编译通过仍需真实试玩验证。

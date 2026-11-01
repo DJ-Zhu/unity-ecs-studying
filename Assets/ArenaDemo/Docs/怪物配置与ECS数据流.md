@@ -7,8 +7,8 @@
 | 数据 | 所属位置 | 谁修改 |
 | --- | --- | --- |
 | 某种怪物的初始 HP、速度、DPS、攻击距离 | Excel 的 Monsters；导出后为 MonsterConfig | 开发时修改配置 |
-| 某关第几波、等多久 | Waves | 开发时修改配置 |
-| 每波哪种怪、多少只 | WaveGroups，通过 ID 引用 | 开发时修改配置 |
+| 某关第几波、等多久 | 关卡 JSON 的 waves 数组 | 开发时修改配置 |
+| 每波哪种怪、多少只 | 关卡 JSON 的 groups 数组，通过 monsterId 引用 | 开发时修改配置 |
 | 本局怪物定义、波次、组合 | 对局实体上的 EnemyDefinition、Wave、WaveSpawn 三种 Buffer | 开局复制，局内按只读约定使用 |
 | 这只怪的当前/最大 HP、位置、运行属性 | Health、LocalTransform、EnemyStats | 相应 ECS 系统 |
 | 这只怪的类型、颜色和缩放 | EnemyType、EnemyAppearance | 生成时初始化，ArenaView 读取 |
@@ -18,7 +18,7 @@
 
 ## 读取链路
 
-1. `ArenaBootstrap` 开局先调用 `ArenaContent.Load`，加载三份 JSON，用 Luban 生成的 C# 类型解析，再校验关卡内容。成功后才退出旧对局。
+1. `ArenaBootstrap` 开局先调用 `ArenaContent.Load`，加载 Luban 怪物目录与对应 ArenaLevels 关卡 JSON，通过 LevelJson 解析并由 FromLevel 合并校验。成功后才退出旧对局。
 2. `ArenaContent.WriteTo` 将普通 C# 数据复制到本局 Entity 的三个 Buffer。原版和练习版入口共用这部分，已有生命周期结构保持不变。
 3. `WaveSpawnSystem` 到时间后读取 Wave 对应的组合范围，通过 `DefinitionIndex` 读取怪物初值。创建实体后，将这些初值复制到实例组件。
 4. 移动、范围伤害、死亡清理、攻击和胜负系统继续操作组件。它们不访问 Excel、Resources 或 Luban Tables。
@@ -31,15 +31,15 @@ Entity 的 Buffer 是平坦数组，不把 managed 数组嵌套进 ECS 组件。
 
 例如第一波 `FirstSpawn=0, SpawnCount=2`：读组合 0（普通怪 8 只）与组合 1（快速怪 2 只）。第三种属性怪只需要再加一组数据。这里的定义下标仅用于本局，外部引用始终使用稳定的怪物 ID。
 
-本次采用 Buffer 是为了保持数据直观，最多 50 只无需 Jobs 或 BlobAsset。以后类型数量和共享需求增加，再根据实际开销调整。
+当前类型和波次数量很少，用 Buffer 方便观察和修改。是否用 BlobAsset 主要取决于只读配置的规模与共享需求；是否用 Jobs 则取决于系统计算量和性能测量，它们是两个独立选择。默认关卡共 50 只怪物，目前先保留直接遍历。
 
 ## 如何修改
 
-在项目根目录打开 `DataTables/Data/Monsters.xlsx`、`Waves.xlsx` 或 `WaveGroups.xlsx`，改值、保存、运行 `DataTables/Generate.cmd`，等 Unity 编译后开局。字段类型、表登记和枚举分别在 `DataTables/Defines/` 下的 `__beans__.xlsx`、`__tables__.xlsx`、`__enums__.xlsx` 维护。完整字段与填写说明在项目根目录 `DataTables/README.md`。
+怪物属性在 `DataTables/Data/Monsters.xlsx` 修改，保存后运行 `DataTables/Generate.cmd`。字段结构继续在 `DataTables/Defines/__beans__.xlsx`、`__tables__.xlsx`、`__enums__.xlsx` 维护，目前只有 MonsterConfig / TbMonster。
 
-想确认第三种怪物能接入，可以复制 Monsters 的一行，改成新 ID、HP 和速度，再在 WaveGroups 引用这个 ID；不需要增加 EnemyMoveSystem 的 if 分支。
+波次在 `Assets/ArenaDemo/Resources/ArenaLevels/level_{id}.json` 修改。`LevelConfig.levelId` 选择文件，文件内 ID 必须匹配。waves 和 groups 数组保留逻辑顺序，不按怪物 ID 重排。完整 JSON 示例、字段和错误条件见 `DataTables/README.md`。
 
-未来 AI PCG 也应该以稳定 ID 组合波次。`ArenaContent.FromTables` 已将输入加载与玩法校验分开，可以验证候选数据；完整生成、报告、修复循环留到下一阶段。
+第三种数值怪只需增加 Monsters 行、导表，再在 JSON group 引用新 monsterId，无需移动系统分支。未来 PCG 可构造普通 C# `LevelData`，通过 `ArenaContent.FromLevel(tables, data, expectedLevelId, halfSize)` 走同一套校验和转换；`LevelJson.Parse` 用于字符串候选，拒绝缺字段和错误类型。生成、报告与修复循环尚未实现。当前运行时仅检查可运行性，2～5 波等生成约束仍属于 PCG 规则层。
 
 ## 扩展边界
 
@@ -53,7 +53,7 @@ Entity 的 Buffer 是平坦数组，不把 managed 数组嵌套进 ECS 组件。
 
 刷怪系统以前每帧调用 Random(seed/state) 构造函数；构造函数本身会推进状态。现在直接恢复保存的 state，只有采样时推进。相同种子与配置下，等待期间经历的帧数不会改变出生序列。该保证针对生成序列；完整战斗结果仍可能受帧步长影响。
 
-## 已验证（2026-10-22）
+## 迁移前历史验证（2026-10-22）
 
 - 19 项 EditMode 测试全部通过，包括原有规则、多怪物属性复制、8 种无效配置、仅添加数据的第三种怪物，以及一次跨过两波/160 个时间步的出生序列一致性。
 - 两套开局实现和资源清理的 49 项检查全部通过，包括重复退出、保留种子重开、无效关卡 ID 不清除旧对局。

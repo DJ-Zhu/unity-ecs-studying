@@ -15,22 +15,16 @@ namespace ArenaDemo.ConfigData
 public partial class Tables
 {
     public TbMonster TbMonster {get; }
-    public TbWave TbWave {get; }
-    public TbWaveGroup TbWaveGroup {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
         TbMonster = new TbMonster(loader("tbmonster"));
-        TbWave = new TbWave(loader("tbwave"));
-        TbWaveGroup = new TbWaveGroup(loader("tbwavegroup"));
         ResolveRef();
     }
     
     private void ResolveRef()
     {
         TbMonster.ResolveRef(this);
-        TbWave.ResolveRef(this);
-        TbWaveGroup.ResolveRef(this);
     }
 }
 

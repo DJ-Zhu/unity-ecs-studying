@@ -1,5 +1,5 @@
 {
   "name": "ArenaDemo.Editor",
-  "references": ["ArenaDemo.Runtime", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Unity.InputSystem"],
+  "references": ["ArenaDemo.Runtime", "Unity.Entities", "Unity.Transforms", "Unity.Mathematics", "Unity.Collections", "Unity.InputSystem", "Unity.Pipeline", "Luban.Runtime"],
   "includePlatforms": ["Editor"]
 }

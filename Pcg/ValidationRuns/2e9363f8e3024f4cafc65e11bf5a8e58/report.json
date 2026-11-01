@@ -1,0 +1,36 @@
+{
+  "reportSchemaVersion": 1,
+  "validatorVersion": "pcg-static-1",
+  "validationId": "2e9363f8e3024f4cafc65e11bf5a8e58",
+  "createdAtUtc": "2026-11-01T05:22:53.8999902Z",
+  "candidateHash": "3423ad69b6eb3ef0c8adfa6e2adfc5211eeebdf698155337d49e9efe4a9712c6",
+  "intentHash": "56f3ecf8e3a1fc15a5f7e874c0709b16d51cf5e94e8bae8e4d846683526c6a08",
+  "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "rulesetId": "wave-count-delay-2026-10-31-r2",
+  "scope": "static",
+  "status": "rejected",
+  "completedStages": [
+    "context.integrity",
+    "context.current",
+    "catalog",
+    "intent",
+    "candidate.structure",
+    "candidate.runtime",
+    "candidate.pcg"
+  ],
+  "issues": [
+    {
+      "code": "WAVE_TOTAL_OUT_OF_RANGE",
+      "stage": "candidate.pcg",
+      "severity": "error",
+      "path": "/waves/1/groups",
+      "message": "第 2 波合计数量必须为 20～40。",
+      "actual": 45,
+      "expected": {
+        "min": 20,
+        "max": 40
+      }
+    }
+  ]
+}

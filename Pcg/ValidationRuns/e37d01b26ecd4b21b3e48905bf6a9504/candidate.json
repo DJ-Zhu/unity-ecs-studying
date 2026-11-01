@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "levelId": 1,
+  "waves": [
+    { "delaySeconds": 5, "groups": [{ "monsterId": 1001, "count": 10 }] },
+    { "delaySeconds": 15, "groups": [{ "monsterId": 1001, "count": 45 }] }
+  ]
+}

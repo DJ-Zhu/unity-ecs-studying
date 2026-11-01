@@ -15,9 +15,9 @@ namespace ArenaDemo.Tests
 {
     public sealed class MonsterConfigTests
     {
-        static Dictionary<string, JSONNode> ReadJson() => new[] { "tbmonster", "tbwave", "tbwavegroup" }
+        static Dictionary<string, JSONNode> ReadJson() => new[] { "tbmonster" }
             .ToDictionary(n => n, n => JSON.Parse(Resources.Load<TextAsset>("ArenaTables/" + n).text));
-        static ArenaContent Content(Dictionary<string, JSONNode> json) => ArenaContent.FromTables(new Tables(n => json[n]), 1, 25);
+        static ArenaContent Content(Dictionary<string, JSONNode> json, LevelData level = null) => ArenaContent.FromLevel(new Tables(n => json[n]), level ?? LevelJson.Load(1), 1, 25);
 
         [Test]
         public void MixedWavesCopyDifferentStatsAndDoNotModifyDefinitions()
@@ -39,7 +39,7 @@ namespace ArenaDemo.Tests
                     {
                         bool fast = manager.GetComponentData<EnemyType>(enemy).Id == 1002;
                         Assert.That(manager.GetComponentData<Health>(enemy).Current, Is.EqualTo(fast ? 18 : 24));
-                        Assert.That(manager.GetComponentData<EnemyStats>(enemy).Speed, Is.EqualTo(fast ? 3.5f : 2));
+                        Assert.That(manager.GetComponentData<EnemyStats>(enemy).Speed, Is.EqualTo(fast ? 4.5f : 2));
                         Assert.That(manager.GetComponentData<EnemyAppearance>(enemy).Scale, Is.EqualTo(fast ? 0.8f : 1));
                     }
                     var hurt = manager.GetComponentData<Health>(enemies[0]); hurt.Current = 1;
@@ -61,8 +61,9 @@ namespace ArenaDemo.Tests
             var third = JSON.Parse(json["tbmonster"][0].ToString());
             third["id"] = 1003; third["name"] = "测试重型怪"; third["max_health"] = 60; third["speed"] = 1;
             json["tbmonster"].AsArray.Add(third);
-            json["tbwavegroup"][1]["monster_id"] = 1003;
-            var content = Content(json);
+            var levelData = LevelJson.Load(1);
+            levelData.waves[0].groups[1].monsterId = 1003;
+            var content = Content(json, levelData);
             using var world = new World("Third monster test");
             var level = ScriptableObject.CreateInstance<LevelConfig>();
             try
@@ -81,44 +82,96 @@ namespace ArenaDemo.Tests
         }
 
         [TestCase("monster_ref")]
-        [TestCase("wave_ref")]
+        [TestCase("level_id")]
         [TestCase("count")]
         [TestCase("speed")]
         [TestCase("delay")]
-        [TestCase("order")]
+        [TestCase("version")]
         [TestCase("empty_wave")]
         [TestCase("color")]
         public void InvalidConfigurationIsRejectedBeforeEntitiesAreCreated(string fault)
         {
             var json = ReadJson();
+            var level = LevelJson.Load(1);
             switch (fault)
             {
-                case "monster_ref": json["tbwavegroup"][0]["monster_id"] = 9999; break;
-                case "wave_ref": json["tbwavegroup"][0]["wave_id"] = 9999; break;
-                case "count": json["tbwavegroup"][0]["count"] = 0; break;
+                case "monster_ref": level.waves[0].groups[0].monsterId = 9999; break;
+                case "level_id": level.levelId = 2; break;
+                case "count": level.waves[0].groups[0].count = 0; break;
                 case "speed": json["tbmonster"][0]["speed"] = -1; break;
-                case "delay": json["tbwave"][0]["delay"] = -1; break;
-                case "order": json["tbwave"][1]["order"] = 1; break;
-                case "empty_wave": foreach (var item in json["tbwavegroup"].Children) item["wave_id"] = 102; break;
+                case "delay": level.waves[0].delaySeconds = -1; break;
+                case "version": level.schemaVersion = 2; break;
+                case "empty_wave": level.waves[0].groups = System.Array.Empty<LevelGroupData>(); break;
                 case "color": json["tbmonster"][0]["color"] = "invalid"; break;
             }
-            Assert.Throws<ArgumentException>(() => Content(json));
+            Assert.Throws<ArgumentException>(() => Content(json, level));
         }
 
         [Test]
-        public void SpawnSequenceIsIndependentOfWaitingFramesAndInputRowOrder()
+        public void SpawnSequenceIsIndependentOfWaitingFramesAndMonsterRowOrder()
         {
             var json = ReadJson();
             var baseline = Content(json);
             var reordered = new JSONArray();
-            foreach (var row in json["tbwavegroup"].Children.Reverse()) reordered.Add(row);
-            json["tbwavegroup"] = reordered;
+            foreach (var row in json["tbmonster"].Children.Reverse()) reordered.Add(row);
+            json["tbmonster"] = reordered;
             var other = Content(json);
             var once = SpawnPositions(baseline, new[] { 20f });
             var frames = SpawnPositions(other, Enumerable.Repeat(0.125f, 160).ToArray());
             Assert.That(frames, Is.EqualTo(once));
             Assert.That(frames.Length, Is.EqualTo(50));
             foreach (var point in frames) Assert.That(math.cmax(math.abs(point.xz)), Is.EqualTo(25));
+        }
+
+        [TestCase("8.5")]
+        [TestCase("\"8\"")]
+        [TestCase("2147483648")]
+        [TestCase("null")]
+        public void JsonRejectsInvalidIntegerCount(string value)
+        {
+            string json = Resources.Load<TextAsset>("ArenaLevels/level_1").text;
+            Assert.Throws<ArgumentException>(() => LevelJson.Parse(json.Replace("\"count\": 8", "\"count\": " + value), 1));
+        }
+
+        [TestCase("null")]
+        [TestCase("true")]
+        [TestCase("-1")]
+        [TestCase("1e100")]
+        public void JsonRejectsInvalidDelay(string value)
+        {
+            string json = Resources.Load<TextAsset>("ArenaLevels/level_1").text;
+            Assert.Throws<ArgumentException>(() => LevelJson.Parse(json.Replace("\"delaySeconds\": 5", "\"delaySeconds\": " + value), 1));
+        }
+
+        [Test]
+        public void JsonRejectsMissingRequiredField()
+        {
+            string json = Resources.Load<TextAsset>("ArenaLevels/level_1").text;
+            Assert.Throws<ArgumentException>(() => LevelJson.Parse(json.Replace("delaySeconds", "missingDelay"), 1));
+            Assert.Throws<InvalidOperationException>(() => LevelJson.Load(int.MaxValue));
+        }
+
+        [Test]
+        public void MemoryCandidateRejectsOverflowAndNonFiniteDelay()
+        {
+            var candidate = LevelJson.Load(1);
+            candidate.waves[0].groups[0].count = int.MaxValue;
+            Assert.Throws<ArgumentException>(() => Content(ReadJson(), candidate));
+            candidate = LevelJson.Load(1);
+            candidate.waves[0].delaySeconds = float.NaN;
+            Assert.Throws<ArgumentException>(() => Content(ReadJson(), candidate));
+        }
+
+        [Test]
+        public void GroupArrayOrderIsPreservedAndRuntimeDoesNotImposePcgWaveBounds()
+        {
+            var candidate = LevelJson.Load(1);
+            candidate.waves = new[] { candidate.waves[0] };
+            System.Array.Reverse(candidate.waves[0].groups);
+            var content = Content(ReadJson(), candidate);
+            Assert.That(content.Waves.Length, Is.EqualTo(1));
+            Assert.That(content.Enemies[content.Spawns[0].DefinitionIndex].Id, Is.EqualTo(1002));
+            Assert.That(content.Spawns[0].Count, Is.EqualTo(2));
         }
 
         static float3[] SpawnPositions(ArenaContent content, float[] steps)

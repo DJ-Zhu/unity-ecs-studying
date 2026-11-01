@@ -1,0 +1,25 @@
+{
+  "reportSchemaVersion": 1,
+  "validatorVersion": "pcg-static-1",
+  "validationId": "4d0eec79e0c44e9ca48ca4c2f1d71ed9",
+  "createdAtUtc": "2026-10-31T14:15:27.4981738Z",
+  "candidateHash": "165d59ad0b7a1cf2d594ef6923e149b809e7a4b0b54b6923f22994bab0b85b11",
+  "intentHash": "e90b0b58226afea75abcfd30b0b50c1c799904d6de589e2d537a5deb01cce49a",
+  "contextHash": "001f5d6ffd971f248aee559483968c1d05e6f218ebd7086821ab34d94e196726",
+  "currentContextHash": null,
+  "rulesetId": null,
+  "scope": "static",
+  "status": "blocked",
+  "completedStages": [],
+  "issues": [
+    {
+      "code": "CONTEXT_INVALID",
+      "stage": "context.integrity",
+      "severity": "error",
+      "path": "",
+      "message": "上下文快照无效：上下文字段、空值或类型不符合完整快照契约。",
+      "actual": null,
+      "expected": null
+    }
+  ]
+}

@@ -6,7 +6,7 @@ namespace ArenaDemo
     [CreateAssetMenu(menuName = "Arena Demo/Level Config")]
     public sealed class LevelConfig : ScriptableObject
     {
-        [Header("关卡内容（DataTables 表格中的 level_id）")]
+        [Header("关卡内容（ArenaLevels/level_{levelId}.json）")]
         [Min(1)] public int levelId = 1;
         [Header("场地与可复现随机")]
         [Min(1)] public float arenaSize = 50;

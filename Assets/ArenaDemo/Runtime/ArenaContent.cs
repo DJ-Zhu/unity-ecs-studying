@@ -23,34 +23,31 @@ namespace ArenaDemo
         public static ArenaContent Load(LevelConfig level)
         {
             level.Validate();
-            var tables = new ConfigData.Tables(file => {
+            return FromLevel(LoadTables(), LevelJson.Load(level.levelId), level.levelId, level.arenaSize * 0.5f);
+        }
+
+        // 开局和编辑器工具共用已导出的配置，避免各自读取不同的数据源。
+        public static ConfigData.Tables LoadTables()
+        {
+            return new ConfigData.Tables(file => {
                 var asset = Resources.Load<TextAsset>("ArenaTables/" + file);
                 if (asset == null) throw new InvalidOperationException($"缺少配置 {file}，请运行 DataTables/Generate.cmd。");
                 return Luban.SimpleJSON.JSON.Parse(asset.text);
             });
-            return FromTables(tables, level.levelId, level.arenaSize * 0.5f);
         }
 
         // 与文件读取分开，未来 PCG 候选数据可以走同一套校验和转换。
-        public static ArenaContent FromTables(ConfigData.Tables tables, int levelId, float halfSize)
+        public static ArenaContent FromLevel(ConfigData.Tables tables, LevelData level, int expectedLevelId, float halfSize)
         {
             if (tables == null) throw new ArgumentNullException(nameof(tables));
-            if (levelId <= 0 || !Positive(halfSize)) throw new ArgumentException("关卡 ID 和场地半径必须有效。");
-            // 运行时也检查引用，避免未来直接输入 JSON 时绕过导表校验。
-            foreach (var group in tables.TbWaveGroup.DataList)
-                if (group.Id <= 0 || group.WaveId_Ref == null || group.MonsterId_Ref == null || group.Count <= 0)
-                    throw new ArgumentException($"组合 {group.Id} 的 ID、数量或波次/怪物引用无效。");
-                    
+            LevelJson.Validate(level, expectedLevelId);
+            LevelValidation.ThrowIfInvalid(ArenaContentValidation.ValidateCatalog(tables));
+            LevelValidation.ThrowIfInvalid(ArenaContentValidation.ValidateReferences(tables, level, halfSize));
             var definitions = new List<EnemyDefinition>();
             var indices = new Dictionary<int, int>();
             foreach (var monster in tables.TbMonster.DataList.OrderBy(m => m.Id))
             {
-                if (monster.Id <= 0 || string.IsNullOrWhiteSpace(monster.Name) ||
-                    !Positive(monster.MaxHealth) || !Positive(monster.Speed) ||
-                    !Positive(monster.AttackRange) || !Positive(monster.VisualScale) ||
-                    !float.IsFinite(monster.DamagePerSecond) || monster.DamagePerSecond < 0 ||
-                    !ColorUtility.TryParseHtmlString(monster.Color, out var color))
-                    throw new ArgumentException($"怪物 {monster.Id} 的名称、属性或颜色无效。");
+                ColorUtility.TryParseHtmlString(monster.Color, out var color);
                 indices.Add(monster.Id, definitions.Count);
                 definitions.Add(new EnemyDefinition {
                     Id = monster.Id, MaxHealth = monster.MaxHealth,
@@ -61,30 +58,21 @@ namespace ArenaDemo
             var waves = new List<Wave>();
             var spawns = new List<WaveSpawn>();
             int total = 0;
-            foreach (var row in tables.TbWave.DataList.Where(w => w.LevelId == levelId).OrderBy(w => w.Order))
+            foreach (var row in level.waves)
             {
-                if (row.Id <= 0 || row.Order != waves.Count + 1 || !float.IsFinite(row.Delay) || row.Delay < 0)
-                    throw new ArgumentException($"波次 {row.Id}：顺序必须从 1 连续递增，等待时间必须有限且非负。");
-                var wave = new Wave { Delay = row.Delay, FirstSpawn = spawns.Count };
-                foreach (var group in tables.TbWaveGroup.DataList.Where(g => g.WaveId == row.Id).OrderBy(g => g.Id))
+                var wave = new Wave { Delay = row.delaySeconds, FirstSpawn = spawns.Count };
+                foreach (var group in row.groups)
                 {
-                    if (group.Count <= 0 || !indices.TryGetValue(group.MonsterId, out int index))
-                        throw new ArgumentException($"组合 {group.Id}：数量必须为正，怪物 ID 必须存在。");
-                    if (definitions[index].Stats.AttackRange >= halfSize)
-                        throw new ArgumentException($"怪物 {group.MonsterId} 攻击距离必须小于半个场地。");
-                    spawns.Add(new WaveSpawn { DefinitionIndex = index, Count = group.Count });
-                    wave.Count = checked(wave.Count + group.Count);
+                    int index = indices[group.monsterId];
+                    spawns.Add(new WaveSpawn { DefinitionIndex = index, Count = group.count });
+                    wave.Count = checked(wave.Count + group.count);
                     wave.SpawnCount++;
                 }
-                if (wave.SpawnCount == 0) throw new ArgumentException($"波次 {row.Id} 没有怪物组合。");
                 waves.Add(wave);
                 total = checked(total + wave.Count);
             }
-            if (waves.Count == 0) throw new ArgumentException($"关卡 {levelId} 没有波次。");
             return new ArenaContent(definitions.ToArray(), waves.ToArray(), spawns.ToArray(), total);
         }
-
-        static bool Positive(float value) => float.IsFinite(value) && value > 0;
 
         public void WriteTo(EntityManager manager, Entity match)
         {

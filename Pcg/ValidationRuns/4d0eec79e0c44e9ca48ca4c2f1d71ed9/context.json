@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "contentHash": "001f5d6ffd971f248aee559483968c1d05e6f218ebd7086821ab34d94e196726",
+  "request": {
+    "levelConfigPath": "Assets/ArenaDemo/Config/DefaultLevel.asset",
+    "monsterNameContains": ""
+  },
+  "gameplay": {
+    "levelId": 1,
+    "arenaSize": 50,
+    "seed": 20260918,
+    "baseHealth": 200,
+    "circleRadius": 5,
+    "circleDamagePerSecond": 12
+  },
+  "monsters": [
+    {
+      "id": 1001,
+      "name": "普通怪",
+      "maxHealth": 24,
+      "speed": 2,
+      "damagePerSecond": 3,
+      "attackRange": 2.2
+    },
+    {
+      "id": 1002,
+      "name": "快速怪",
+      "maxHealth": 18,
+      "speed": 4.5,
+      "damagePerSecond": 2,
+      "attackRange": 2.2
+    }
+  ],
+  "rules": {
+    "rulesetId": "wave-count-2026-10-31-r1",
+    "minWaves": 2,
+    "maxWaves": 5,
+    "countCoefficient": 10,
+    "absoluteMaxPerWave": 120,
+    "countScope": "每波所有怪物类型的数量合计；不是全关卡总量或同时存活量。"
+  },
+  "waveCountBounds": [
+    {
+      "waveIndex": 1,
+      "minCount": 10,
+      "maxCount": 10
+    },
+    {
+      "waveIndex": 2,
+      "minCount": 20,
+      "maxCount": 40
+    },
+    {
+      "waveIndex": 3,
+      "minCount": 30,
+      "maxCount": 90
+    },
+    {
+      "waveIndex": 4,
+      "minCount": 40,
+      "maxCount": 120
+    },
+    {
+      "waveIndex": 5,
+      "minCount": 50,
+      "maxCount": 120
+    }
+  ],
+  "warnings": []
+}
