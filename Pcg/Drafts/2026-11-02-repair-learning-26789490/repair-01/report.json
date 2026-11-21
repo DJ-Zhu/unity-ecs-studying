@@ -1,0 +1,23 @@
+{
+  "reportSchemaVersion": 1,
+  "validatorVersion": "pcg-static-2",
+  "validationId": "b8446257f99f46978f98499503cde65d",
+  "createdAtUtc": "2026-11-02T10:01:20.7246715Z",
+  "candidateHash": "87e0e717c6a7573368577aeeae837f2f4c2fd5a7ca722029b22d3b459746c8de",
+  "intentHash": "24e559c54d6cd008178d35b4e4f3d78cb759b40ce6b64d9659ee17481cb66ac2",
+  "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "rulesetId": "wave-count-delay-2026-10-31-r2",
+  "scope": "static",
+  "status": "passed",
+  "completedStages": [
+    "context.integrity",
+    "context.current",
+    "catalog",
+    "intent",
+    "candidate.structure",
+    "candidate.runtime",
+    "candidate.pcg"
+  ],
+  "issues": []
+}

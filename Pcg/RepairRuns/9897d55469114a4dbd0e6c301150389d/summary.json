@@ -1,0 +1,50 @@
+{
+  "runSchemaVersion": 1,
+  "workflowVersion": "pcg-repair-loop-1",
+  "runId": "9897d55469114a4dbd0e6c301150389d",
+  "status": "stopped",
+  "stopReason": "repeated_candidate",
+  "attemptsUsed": 1,
+  "maxAttempts": 2,
+  "currentReport": {
+    "reportSchemaVersion": 1,
+    "validatorVersion": "pcg-static-2",
+    "validationId": "3a726e9b66fd47478a5fd5f96c84e2b3",
+    "createdAtUtc": "2026-11-21T09:06:47.5375272Z",
+    "candidateHash": "710a335b9688ec476afcb0f67cacdc44488eb46988c3e11c224b32ece2b69a9d",
+    "intentHash": "24e559c54d6cd008178d35b4e4f3d78cb759b40ce6b64d9659ee17481cb66ac2",
+    "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "rulesetId": "wave-count-delay-2026-10-31-r2",
+    "scope": "static",
+    "status": "rejected",
+    "completedStages": [
+      "context.integrity",
+      "context.current",
+      "catalog",
+      "intent",
+      "candidate.structure",
+      "candidate.runtime",
+      "candidate.pcg"
+    ],
+    "issues": [
+      {
+        "code": "INTENT_MONSTER_SHARE",
+        "stage": "candidate.pcg",
+        "severity": "error",
+        "path": "/waves/2/groups",
+        "message": "怪物占该波总数的比例超过 Intent 上限。",
+        "actual": {
+          "count": 25,
+          "total": 55
+        },
+        "expected": 0.4
+      }
+    ]
+  },
+  "nextTask": null,
+  "candidateComparisonHashes": [
+    "json:d56b42c2aaae0878bbff7bc35608b4990fb5c65e0766679a4197917d22e9eea0",
+    "json:d56b42c2aaae0878bbff7bc35608b4990fb5c65e0766679a4197917d22e9eea0"
+  ]
+}

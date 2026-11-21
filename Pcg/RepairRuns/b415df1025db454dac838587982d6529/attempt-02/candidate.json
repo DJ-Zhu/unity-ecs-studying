@@ -1,0 +1,41 @@
+{
+  "waves": [
+    {
+      "groups": [
+        {
+          "count": 10,
+          "monsterId": 1001
+        }
+      ],
+      "delaySeconds": 5
+    },
+    {
+      "groups": [
+        {
+          "count": 21,
+          "monsterId": 1001
+        },
+        {
+          "count": 3,
+          "monsterId": 1002
+        }
+      ],
+      "delaySeconds": 15
+    },
+    {
+      "groups": [
+        {
+          "count": 30,
+          "monsterId": 1001
+        },
+        {
+          "count": 20,
+          "monsterId": 1002
+        }
+      ],
+      "delaySeconds": 15
+    }
+  ],
+  "levelId": 1,
+  "schemaVersion": 1
+}

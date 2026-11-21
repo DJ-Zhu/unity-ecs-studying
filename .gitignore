@@ -14,7 +14,12 @@
 /.idea/
 /.cursor/
 /.codex/
-/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/arena-pcg-draft/
+/.agents/skills/arena-pcg-draft/*
+!/.agents/skills/arena-pcg-draft/SKILL.md
 # Generated solution/project files (keep Tools binaries)
 /*.csproj
 /*.sln
@@ -51,3 +56,5 @@ secrets.json
 *.log
 ~$*.xlsx
 ~$*.xls
+# Repair-run process lock; keep summaries and attempt artifacts trackable
+/Pcg/RepairRuns/*/.write.lock

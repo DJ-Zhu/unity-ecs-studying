@@ -26,31 +26,8 @@ namespace ArenaDemo.Editor.Pcg
             {
                 if (request == null) throw new ArgumentNullException(nameof(request));
                 report.candidateHash = Hash(request.candidateJson);
-                report.intentHash = Hash(request.intentJson);
-                var context = ReadContext(request.contextJson, report);
-                if (context == null) { report.status = "blocked"; return report; }
-                report.completedStages.Add("context.integrity");
-                var current = (buildContext ?? GenerationContextService.Build)(context.request);
-                if (current == null) throw new InvalidOperationException("当前上下文来源返回空值。");
-                report.currentContextHash = current.contentHash;
-                report.rulesetId = current.rules.rulesetId;
-                report.completedStages.Add("context.current");
-                var tables = (loadTables ?? ArenaContent.LoadTables)();
-                var catalogIssues = ArenaContentValidation.ValidateCatalog(tables);
-                if (catalogIssues.Count > 0)
-                {
-                    report.issues.AddRange(catalogIssues);
-                    report.status = "error";
-                    return report;
-                }
-                report.completedStages.Add("catalog");
-                if (context.contentHash != current.contentHash)
-                    report.issues.Add(LevelValidation.Issue("CONTEXT_STALE", "context.current", "/contentHash", "上下文已过期，请重新获取并确认 Intent。", context.contentHash, current.contentHash));
-                if (current.monsters.Length == 0)
-                    report.issues.Add(LevelValidation.Issue("CONTEXT_EMPTY_CATALOG", "context.current", "/monsters", "上下文没有可生成的怪物。", 0, ">=1"));
-                var intent = ReadIntent(request.intentJson, current, report);
-                if (report.issues.Count > 0) { report.status = "blocked"; return report; }
-                report.completedStages.Add("intent");
+                ValidateInputCore(request.intentJson, request.contextJson, report, out var current, out var intent, out var tables, buildContext, loadTables);
+                if (report.status != "passed") return report;
                 var candidateIssues = LevelValidation.Parse(request.candidateJson, current.gameplay.levelId, out var level);
                 report.issues.AddRange(candidateIssues);
                 if (!candidateIssues.Any(i => i.stage == "candidate.structure")) report.completedStages.Add("candidate.structure");
@@ -107,42 +84,59 @@ namespace ArenaDemo.Editor.Pcg
                 (input.Type == JTokenType.Float && canonical.Type == JTokenType.Integer && input.Value<double>() == Math.Truncate(input.Value<double>()));
         }
 
-        static CandidateIntent ReadIntent(string json, GenerationContext context, CandidateValidationReport report)
+        public static CandidateValidationReport ValidateInputs(string intentJson, string contextJson,
+            out GenerationContext context, out CandidateIntent intent,
+            Func<GenerationContextRequest, GenerationContext> buildContext = null,
+            Func<ConfigData.Tables> loadTables = null)
         {
-            const string stage = "intent";
-            var issues = report.issues;
-            var root = LevelValidation.ReadObject(json, stage, issues);
-            if (root == null) return null;
-            var intent = new CandidateIntent();
-            bool version = LevelValidation.Int(root, "schemaVersion", "", stage, issues, out intent.schemaVersion);
-            bool id = LevelValidation.Int(root, "levelId", "", stage, issues, out intent.levelId);
-            bool waves = LevelValidation.Int(root, "waveCount", "", stage, issues, out intent.waveCount);
-            foreach (var p in root.Properties())
-                if (p.Name != "schemaVersion" && p.Name != "levelId" && p.Name != "waveCount" && p.Name != "allowedMonsterIds")
-                    issues.Add(LevelValidation.Issue("INTENT_UNKNOWN_FIELD", stage, "/" + p.Name.Replace("~", "~0").Replace("/", "~1"), "Intent 包含未知字段。", p.Name));
-            if (version && intent.schemaVersion != 1) issues.Add(LevelValidation.Issue("INTENT_VERSION", stage, "/schemaVersion", "仅支持 Intent schemaVersion=1。", intent.schemaVersion, 1));
-            if (id && intent.levelId != context.gameplay.levelId) issues.Add(LevelValidation.Issue("INTENT_LEVEL_ID", stage, "/levelId", "Intent 必须使用上下文参考关卡 ID。", intent.levelId, context.gameplay.levelId));
-            if (waves && intent.waveCount != 0 && (intent.waveCount < context.rules.minWaves || intent.waveCount > context.rules.maxWaves))
-                issues.Add(LevelValidation.Issue("INTENT_WAVE_COUNT", stage, "/waveCount", "waveCount 必须为 0 或规则范围内的指定波数。", intent.waveCount, new { choose = 0, min = context.rules.minWaves, max = context.rules.maxWaves }));
-            if (LevelValidation.Field(root, "allowedMonsterIds", JTokenType.Array, "", stage, issues))
+            var report = new CandidateValidationReport { scope = "inputs" };
+            context = null; intent = null;
+            try { ValidateInputCore(intentJson, contextJson, report, out context, out intent, out _, buildContext, loadTables); }
+            catch (Exception e)
             {
-                var array = (JArray)root["allowedMonsterIds"]; var ids = new List<int>();
-                for (int i = 0; i < array.Count; i++)
-                {
-                    string path = "/allowedMonsterIds/" + i;
-                    if (array[i].Type != JTokenType.Integer || !int.TryParse(array[i].ToString(), out int monsterId))
-                    { issues.Add(LevelValidation.Issue("INTENT_MONSTER_TYPE", stage, path, "怪物 ID 必须为 Int32 整数。", array[i], "Int32")); continue; }
-                    if (!context.monsters.Any(m => m.id == monsterId)) issues.Add(LevelValidation.Issue("INTENT_MONSTER_UNKNOWN", stage, path, "允许列表必须是上下文怪物目录的子集。", monsterId, context.monsters.Select(m => m.id).ToArray()));
-                    if (ids.Contains(monsterId)) issues.Add(LevelValidation.Issue("INTENT_MONSTER_DUPLICATE", stage, path, "允许列表不能重复。", monsterId, "unique"));
-                    ids.Add(monsterId);
-                }
-                intent.allowedMonsterIds = ids.ToArray();
+                report.status = "error";
+                report.issues.Add(LevelValidation.Issue("TOOL_ERROR", "tool", "", "工具或当前目录读取失败：" + e.Message, e.GetType().Name, "successful tool execution"));
             }
-            return intent;
+            return report;
+        }
+
+        static void ValidateInputCore(string intentJson, string contextJson, CandidateValidationReport report,
+            out GenerationContext context, out CandidateIntent intent, out ConfigData.Tables tables,
+            Func<GenerationContextRequest, GenerationContext> buildContext, Func<ConfigData.Tables> loadTables)
+        {
+            context = null; intent = null; tables = null;
+            report.intentHash = Hash(intentJson);
+            context = ReadContext(contextJson, report);
+            if (context == null) { report.status = "blocked"; return; }
+            report.completedStages.Add("context.integrity");
+            var current = (buildContext ?? GenerationContextService.Build)(context.request);
+            if (current == null) throw new InvalidOperationException("当前上下文来源返回空值。");
+            report.currentContextHash = current.contentHash;
+            report.rulesetId = current.rules.rulesetId;
+            report.completedStages.Add("context.current");
+            tables = (loadTables ?? ArenaContent.LoadTables)();
+            var catalogIssues = ArenaContentValidation.ValidateCatalog(tables);
+            if (catalogIssues.Count > 0)
+            {
+                report.issues.AddRange(catalogIssues);
+                report.status = "error";
+                return;
+            }
+            report.completedStages.Add("catalog");
+            if (context.contentHash != current.contentHash)
+                report.issues.Add(LevelValidation.Issue("CONTEXT_STALE", "context.current", "/contentHash", "上下文已过期，请重新获取并确认 Intent。", context.contentHash, current.contentHash));
+            if (current.monsters.Length == 0)
+                report.issues.Add(LevelValidation.Issue("CONTEXT_EMPTY_CATALOG", "context.current", "/monsters", "上下文没有可生成的怪物。", 0, ">=1"));
+            intent = IntentValidation.Read(intentJson, current, report.issues);
+            if (report.issues.Count > 0) { report.status = "blocked"; return; }
+            report.completedStages.Add("intent");
+            context = current;
+            report.status = "passed";
         }
 
         static void ValidateBusiness(LevelData level, CandidateIntent intent, GenerationContext context, List<ValidationIssue> issues)
         {
+            IntentValidation.ValidateCandidate(level, intent, issues);
             const string stage = "candidate.pcg";
             void Add(string code, string path, string message, object actual, object expected) => issues.Add(LevelValidation.Issue(code, stage, path, message, actual, expected));
             var rules = context.rules;

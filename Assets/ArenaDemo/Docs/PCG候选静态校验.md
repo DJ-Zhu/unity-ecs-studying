@@ -2,9 +2,11 @@
 
 菜单入口：**Arena Demo > PCG > 校验候选关卡**，不需要进入 Play Mode。菜单与 Pipeline 的 `pcg_validate_candidate` 共用 `CandidateValidationRequest` 和 C# 命令入口，输入三份原始 JSON，保存独立快照及结构化报告。完整字段约定见 [示例与契约](../../../Pcg/Examples/README.md)。
 
+2026-11-01 已增加 Intent v2 和“准备配置初稿”入口，详见 [Intent 到配置初稿](Intent到配置初稿.md)。下文 v1 示例仍可读取，历史验收数字保留；当前模板默认 v2，validatorVersion 为 pcg-static-2。准备生成只检查输入（scope=inputs），后续候选检查才是 scope=static。
+
 ## 先操作一遍
 
-1. 点击“获取当前上下文与 Intent 模板”，工具读取实际导出的怪物数据和参考基础配置，填入下方“生成意图 JSON”和“生成上下文 JSON”两个框。按钮下方显示成功提示和怪物种类数；重复获取相同内容会明确提示“内容与上次相同”。候选关卡需要另行读取或粘贴。
+1. 点击“获取当前上下文（保留已有 Intent）”，工具读取实际导出的怪物数据和参考基础配置，填入“生成上下文 JSON”。只有 Intent 为空时才填模板，已有需求不会被覆盖。按钮下方显示成功提示和怪物种类数；重复获取相同内容会明确提示“内容与上次相同”。候选关卡需要另行读取或粘贴。
 2. 在候选区域“读取 JSON 文件”，选择项目根目录 `Pcg/Examples/candidate-bad.json`，点击“校验并保存快照”。报告应为 `rejected`，第二波合计 45 只，允许范围是 20～40。
 3. 换成 `Pcg/Examples/candidate-good.json` 再校验：第二波改为 40 只，结果为 `passed`。这两份示例都只用普通怪，便于观察数量约束。
 4. 每次校验在 `Pcg/ValidationRuns/<validationId>/` 保存 candidate、intent、context、report 四个 JSON。修改输入会清空窗口旧报告，但不会删除历史记录。读取失败也会清除旧结果并显示原因。

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "levelId": 1,
+  "waveCount": 3,
+  "allowedMonsterIds": [1001, 1002],
+  "preferences": "第二波快速怪零星几个；第三波适度增加。未指定各波总量和精确占比，由生成器在规则范围内选择，并说明选择理由。",
+  "monsterWaveConstraints": [
+    { "waveIndex": 1, "monsterId": 1002, "minCount": 0, "maxCount": 0, "maxShare": 1.0 },
+    { "waveIndex": 2, "monsterId": 1002, "minCount": 1, "maxCount": -1, "maxShare": 1.0 },
+    { "waveIndex": 3, "monsterId": 1002, "minCount": 0, "maxCount": -1, "maxShare": 0.4 }
+  ],
+  "monsterCountIncreases": [
+    { "monsterId": 1002, "fromWave": 2, "toWave": 3 }
+  ]
+}
