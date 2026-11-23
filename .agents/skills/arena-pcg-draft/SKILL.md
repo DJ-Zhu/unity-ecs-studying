@@ -6,7 +6,7 @@ description: 为本项目 ArenaDemo 澄清 PCG 需求、整理 Intent、结合�
 # Arena PCG 初稿
 
 当前 AI 会话担任协调与生成者；这份 skill 是操作说明，不是独立后台服务。
-范围为需求澄清 → Intent → Context → 生成初稿 → 静态检查与报告。另支持获授权的单次修复，以及由会话协调、C#计数与归档的最多两次修复。编辑器没有后台模型调用，当前没有候选实机评估。
+范围为需求澄清 → Intent → Context → 生成初稿 → 静态检查与报告。另支持获授权的单次修复，以及由会话协调、C#计数与归档的最多两次修复。编辑器支持手动载入候选试玩，指定三波样本有真实场景回归。自动难度评估仍待开发。
 用户只要求讨论时，只分析与澄清，不落盘、不执行生成和校验。
 
 ## 先读资料与发现入口
@@ -21,10 +21,10 @@ description: 为本项目 ArenaDemo 澄清 PCG 需求、整理 Intent、结合�
 CLI 可先 `Get-Command unity -ErrorAction SilentlyContinue`，或检查本机候选 `$env:LOCALAPPDATA\Unity\bin\unity.exe`；不要写死账号目录或端口。
 使用实际可用的可执行文件：
 ```powershell
-& $unityExe pipeline list --json
+& $unityExe pipeline editors --json
 & $unityExe command --query pcg --json --project-path $projectRoot
 ```
-`pipeline list` 不支持 `--project-path`；核对它返回的项目，再按发现的命令 schema 调用，其他项目命令的 `--project-path` 指向当前工作区。
+`pipeline editors` 用于发现编辑器，无需 `--project-path`；核对它返回的项目，再按发现的命令 schema 调用，其他项目命令的 `--project-path` 指向当前工作区。
 若工具不可用，说明实际故障并给出菜单 **Arena Demo > PCG > 准备配置初稿**：用户获取上下文、检查输入并复制 AI 生成任务，再粘贴候选校验。不编造上下文或通过结果。
 
 ## 需求与输入
@@ -86,6 +86,12 @@ $prepareRequest = @{
 - 工具调用失败：不推断成功，先get确认保存状态；发现存档不完整则保留现场并报告，不能覆盖历史或盲目重提。
 若模型无法产出候选、需求有歧义或约束疑似无解，停止并向用户说明，保留runId；不要编造候选或成功状态。
 只改候选，不修改需求、校验器或正式关卡来通过。停止时交付runId、次数、运行状态/停止原因、最后候选与报告路径，区分运行status和currentReport.status。所有通过仅代表静态检查。当前没有后台无人值守服务；流程依赖具备工具权限并执行本skill的会话。
+## 候选关卡试玩
+
+用户要求实机观察时，从编辑模式的 **Arena Demo > PCG > 试玩候选关卡** 选择本轮候选 JSON。菜单先检查运行时兼容性，再用文件快照和场景配置开局。按 R 或点「重新开始」会重用同一份候选和种子。修改文件后重新从菜单选取。静态报告仍由校验入口产生。
+
+[试玩步骤与三波样本](../../../Assets/ArenaDemo/README.md#试玩候选关卡)给出了预期和 PlayMode 测试名。自动回归只核对该归档样本。交付其他候选的观测时，应注明具体候选、种子、操作方式和实际记录。评估难度、自动打分与按表现调参仍是后续工作。
+
 ## 随工作流维护
 
 开发或调整本工作流时，核对工具入口、输入格式、状态处理、停止条件和已实现范围；变化时同步更新本文件及相关维护文档。数值规则与目录仍从真实工具获取，避免在 skill 重复维护。

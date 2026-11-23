@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
+using Unity.Collections;
+using Unity.Entities;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -22,11 +24,13 @@ namespace ArenaDemo.Tests
         InputSettings.EditorInputBehaviorInPlayMode oldEditorInput;
 #endif
         readonly List<string> evidence = new();
-        string folder;
+        string folder, evidenceFile;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            evidence.Clear();
+            evidenceFile = "play-evidence.txt";
             oldScale = Time.timeScale;
             oldBackground = Application.runInBackground;
             oldInputBackground = InputSystem.settings.backgroundBehavior;
@@ -57,7 +61,7 @@ namespace ArenaDemo.Tests
 #endif
             if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
             if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
-            if (folder != null) File.WriteAllLines(Path.Combine(folder, "play-evidence.txt"), evidence);
+            if (folder != null) File.WriteAllLines(Path.Combine(folder, evidenceFile), evidence);
             yield return null;
         }
 
@@ -67,6 +71,131 @@ namespace ArenaDemo.Tests
             evidence.Add($"{label}: t={arena.State.Elapsed:F4}, waves={arena.State.NextWave}, spawned={arena.State.Spawned}, alive={arena.EnemyCount}, killed={arena.State.Killed}, base={arena.BaseHealth.Current:F2}, phase={arena.State.Phase}, screen={Screen.width}x{Screen.height}");
         }
         void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart()
+        {
+            var arena = Object.FindAnyObjectByType<ArenaBootstrap>();
+            evidenceFile = "candidate-play-evidence.txt";
+            var level = arena.config;
+            uint seed = level.seed;
+            Vector2 center = arena.arenaCamera.WorldToScreenPoint(Vector3.zero);
+
+            // 读取归档的候选关卡，作为本次运行的测试输入。
+            string path = Path.Combine(Application.dataPath,
+                "../Pcg/RepairRuns/b415df1025db454dac838587982d6529/attempt-02/candidate.json");
+            Assert.That(File.Exists(path), Is.True);
+            var candidate = LevelJson.Parse(File.ReadAllText(path), level.levelId);
+            var content = ArenaContent.FromLevel(ArenaContent.LoadTables(), candidate,
+                level.levelId, level.arenaSize * 0.5f);
+
+            // 模拟鼠标将圆圈放在基地中央，让对局推进到第三波。
+            Move(center);
+            arena.StartPreparedMatch(level, seed, content);
+
+            // 按归档样本写出独立的预期值，用于核对实际运行结果。
+            Assert.That(arena.State.TotalWaves, Is.EqualTo(3));
+            Assert.That(arena.State.TotalEnemies, Is.EqualTo(84));
+
+            var seen = new HashSet<Entity>();
+            int[] commonCounts = { 10, 21, 30 }, fastCounts = { 0, 3, 20 };
+            double[] times = { 5, 20, 35 };
+
+            uint firstWaveRandom = 0;
+            float deadline = Time.realtimeSinceStartup + 40;
+            int observed = 0;
+
+            while (observed < 3 && Time.realtimeSinceStartup < deadline)
+            {
+                Move(center);
+                Assert.That(arena.State.Phase, Is.EqualTo(MatchPhase.Playing));
+
+                if (arena.State.NextWave > observed)
+                {
+                    Assert.That(arena.State.NextWave, Is.EqualTo(observed + 1));
+                    Assert.That(arena.State.Elapsed, Is.InRange(times[observed] - 0.0001, times[observed] + 0.5));
+                    int common = 0, fast = 0;
+
+                    // 前几波的怪物可能已经被击杀。用 seen 只统计本波首次出现的实体。
+                    using (var entities = arena.Enemies.ToEntityArray(Allocator.Temp))
+                    {
+                        foreach (var entity in entities)
+                        {
+                            if (!seen.Add(entity))
+                                continue;
+
+                            int type = arena.Manager.GetComponentData<EnemyType>(entity).Id;
+
+                            if (type == 1001)
+                                common++;
+                            else if (type == 1002)
+                                fast++;
+                            else
+                                Assert.Fail("Unexpected runtime enemy type " + type);
+                        }
+                    }
+
+                    Assert.That(common, Is.EqualTo(commonCounts[observed]));
+                    Assert.That(fast, Is.EqualTo(fastCounts[observed]));
+
+                    Assert.That(arena.State.Spawned, Is.EqualTo(seen.Count));
+                    if (observed == 0) firstWaveRandom = arena.State.RandomState;
+                    Record(arena, $"candidate wave {observed + 1}, normal={common}, fast={fast}");
+                    observed++;
+                }
+
+                yield return null;
+            }
+
+            Assert.That(observed, Is.EqualTo(3), "Candidate must stay active through 35 seconds.");
+
+            // 模拟按 R 重开，检查候选内容和随机种子是否保留并从头运行。
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.R));
+            deadline = Time.realtimeSinceStartup + 2;
+            while (arena.State.NextWave != 0 && Time.realtimeSinceStartup < deadline)
+                yield return null;
+
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+
+            Assert.That(arena.config, Is.SameAs(level));
+            Assert.That(arena.State.Seed, Is.EqualTo(seed));
+            Assert.That(arena.State.Elapsed, Is.LessThan(1));
+            Assert.That(arena.State.NextWave, Is.Zero);
+            Assert.That(arena.State.Spawned, Is.Zero);
+            Assert.That(arena.State.Killed, Is.Zero);
+            Assert.That(arena.State.TotalWaves, Is.EqualTo(3));
+            Assert.That(arena.State.TotalEnemies, Is.EqualTo(84));
+            Assert.That(arena.EnemyCount, Is.Zero);
+            Assert.That(arena.BaseHealth.Current, Is.EqualTo(level.baseHealth));
+
+            // 等到第一波重新生成，核对相同种子下生成后的随机状态。
+            deadline = Time.realtimeSinceStartup + 10;
+            while (arena.State.NextWave == 0 && Time.realtimeSinceStartup < deadline)
+            {
+                Move(center);
+                yield return null;
+            }
+            Assert.That(arena.State.NextWave, Is.EqualTo(1));
+            Assert.That(arena.EnemyCount, Is.EqualTo(10));
+            Assert.That(arena.State.RandomState, Is.EqualTo(firstWaveRandom));
+
+            // 正常重新加载场景后，应恢复场景原本的正式关卡配置。
+            yield return SceneManager.LoadSceneAsync("ArenaDemo");
+            yield return null;
+            arena = Object.FindAnyObjectByType<ArenaBootstrap>();
+            Assert.That(arena.config, Is.SameAs(level));
+            Assert.That(arena.State.TotalWaves, Is.EqualTo(2));
+            Assert.That(arena.State.TotalEnemies, Is.EqualTo(50));
+            var waves = arena.Manager.GetBuffer<Wave>(arena.Match);
+            Assert.That(waves.Length, Is.EqualTo(2));
+            Assert.That(waves[0].Count, Is.EqualTo(10));
+            Assert.That(waves[0].Delay, Is.EqualTo(5));
+            Assert.That(waves[1].Count, Is.EqualTo(40));
+            Assert.That(waves[1].Delay, Is.EqualTo(15));
+        }
+#endif
 
         [UnityTest]
         public IEnumerator RealSceneInputWavesVictoryRestartAndDefeat()

@@ -10,7 +10,10 @@ namespace ArenaDemo
     public sealed class ValidationIssue
     {
         public string code, stage, severity = "error", path, message;
-        public JToken actual, expected;
+
+        // 由 Newtonsoft.Json 序列化这两个属性，保留报告中的数值、数组等 JSON 类型。
+        public JToken actual { get; set; }
+        public JToken expected { get; set; }
     }
 
     // 可执行的小型数据契约；不实现通用 JSON Schema。

@@ -38,7 +38,8 @@ namespace ArenaDemo
             }
         }
 
-        private void Update()
+        // 保留原练习实现，供对照距离和距离平方两种写法。
+        private void PracticeCircleDamage()
         {
             //圆圈激活，进行怪物受伤检测处理
             var circle = SystemAPI.GetSingleton<PlayerCircle>();

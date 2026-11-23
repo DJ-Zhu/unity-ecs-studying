@@ -50,7 +50,8 @@ namespace ArenaDemo
             SystemAPI.SetSingleton(game);
         }
 
-        private void Update()
+        // 保留原练习实现，实际对局由 OnUpdate 驱动。
+        private void PracticeEnemyCleanup()
         {
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             var state = SystemAPI.GetSingleton<GameState>();
