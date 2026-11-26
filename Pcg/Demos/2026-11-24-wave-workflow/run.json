@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "stage": "archived",
+  "status": "completed",
+  "validationId": "09d83754fea94bb0a1646b71828f3a2a",
+  "validationStatus": "passed",
+  "candidateHash": "af9647b3665de3c3268bea9837403fe4947907d504c1e91df0c189e827ffa934",
+  "candidate": "draft-candidate.json",
+  "seed": 20260918,
+  "strategyId": "center-hold-v1",
+  "playRunId": "20261124T094121950-0f36f4b4",
+  "repairValidationId": "50b5b584fce74fb2bff5741ecc29fe8a",
+  "repairRunId": "e0b10e9843e045c4839f5a80fda9eb75",
+  "stopTest": {
+    "runId": "01c1f653c9094fb89211f264ef3086a6",
+    "status": "stopped",
+    "reason": "repeated_candidate"
+  },
+  "waveStatus": "passed",
+  "outcome": "won",
+  "repairedExample": {
+    "status": "passed",
+    "attemptsUsed": 1,
+    "candidateHash": "a58cf5f0cc929c4e6bee94ed6094da3edd52ee4564f0454c4cd7ae7e334492e7",
+    "candidate": "repaired-candidate.json",
+    "stage": "archived",
+    "playRunId": "20261124T094303274-79ecfcbb",
+    "playStatus": "completed",
+    "waveStatus": "passed",
+    "outcome": "won",
+    "message": "已记录真实对局结果。"
+  },
+  "requestSource": "constructed_for_demo",
+  "message": "已记录真实对局结果。"
+}

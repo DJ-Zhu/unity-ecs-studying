@@ -1,0 +1,61 @@
+{
+  "stage": "candidateDraft",
+  "unityPcgValidation": "notRun",
+  "unityPcgBlocker": "Pipeline CLI launch returned Access Denied; the batch editor could not connect to Unity Licensing, so the project command server was unavailable.",
+  "liveContext": "notRetrieved",
+  "playMode": "notRun",
+  "candidateHash": "cac26f98f56b829f57419f891e078c39912a1c6020cfccb1a823f039fb40d0bb",
+  "offlineCheck": {
+    "status": "passed",
+    "sources": [
+      "Assets/ArenaDemo/Config/DefaultLevel.asset",
+      "Assets/ArenaDemo/Resources/ArenaTables/tbmonster.json",
+      "Assets/ArenaDemo/Editor/Pcg/GenerationContext.cs"
+    ],
+    "waves": [
+      {
+        "waveIndex": 1,
+        "scheduledSecond": 5,
+        "normalCount": 10,
+        "fastCount": 0,
+        "totalCount": 10,
+        "minCount": 10,
+        "maxCount": 10
+      },
+      {
+        "waveIndex": 2,
+        "scheduledSecond": 20,
+        "normalCount": 22,
+        "fastCount": 0,
+        "totalCount": 22,
+        "minCount": 20,
+        "maxCount": 40
+      },
+      {
+        "waveIndex": 3,
+        "scheduledSecond": 35,
+        "normalCount": 30,
+        "fastCount": 2,
+        "totalCount": 32,
+        "minCount": 30,
+        "maxCount": 90
+      },
+      {
+        "waveIndex": 4,
+        "scheduledSecond": 50,
+        "normalCount": 39,
+        "fastCount": 3,
+        "totalCount": 42,
+        "minCount": 40,
+        "maxCount": 120
+      }
+    ],
+    "intentChecked": true
+  },
+  "contextSnapshot": {
+    "path": "Pcg/Drafts/2026-11-26-four-waves-ac9ab8f8/context.json",
+    "source": "Pcg/ValidationRuns/09d83754fea94bb0a1646b71828f3a2a/context.json",
+    "contentHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "status": "archivedSnapshotMatchedToWorkspace"
+  }
+}

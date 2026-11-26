@@ -1,0 +1,92 @@
+{
+  "runId": "20261124T094303274-79ecfcbb",
+  "status": "completed",
+  "message": "已记录真实对局结果。",
+  "candidateHash": "a58cf5f0cc929c4e6bee94ed6094da3edd52ee4564f0454c4cd7ae7e334492e7",
+  "runMode": "matchObservation",
+  "strategyId": "center-hold-v1",
+  "waveStatus": "passed",
+  "seed": 20260918,
+  "waves": [
+    {
+      "waveIndex": 0,
+      "plannedTime": 5,
+      "actualTime": 5.0016943835653365,
+      "observed": true,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 10
+        }
+      ],
+      "actual": [
+        {
+          "monsterId": 1001,
+          "count": 10
+        }
+      ]
+    },
+    {
+      "waveIndex": 1,
+      "plannedTime": 20,
+      "actualTime": 20.000018489314243,
+      "observed": true,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 19
+        },
+        {
+          "monsterId": 1002,
+          "count": 3
+        }
+      ],
+      "actual": [
+        {
+          "monsterId": 1001,
+          "count": 19
+        },
+        {
+          "monsterId": 1002,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "waveIndex": 2,
+      "plannedTime": 35,
+      "actualTime": 35.00210209307261,
+      "observed": true,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 20
+        },
+        {
+          "monsterId": 1002,
+          "count": 13
+        }
+      ],
+      "actual": [
+        {
+          "monsterId": 1001,
+          "count": 20
+        },
+        {
+          "monsterId": 1002,
+          "count": 13
+        }
+      ]
+    }
+  ],
+  "match": {
+    "observed": true,
+    "outcome": "won",
+    "baseHealth": 84.03332,
+    "baseMaxHealth": 200,
+    "elapsedSeconds": 51.95183410379104,
+    "spawned": 65,
+    "killed": 65,
+    "remaining": 0
+  }
+}

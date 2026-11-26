@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 2,
+  "levelId": 1,
+  "waveCount": 3,
+  "allowedMonsterIds": [
+    1001,
+    1002
+  ],
+  "preferences": "各波总数从少到多，由生成者在规则范围内选定并解释。",
+  "monsterWaveConstraints": [
+    {
+      "waveIndex": 1,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": 0,
+      "maxShare": 1
+    },
+    {
+      "waveIndex": 2,
+      "monsterId": 1002,
+      "minCount": 2,
+      "maxCount": 4,
+      "maxShare": 1
+    },
+    {
+      "waveIndex": 3,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": -1,
+      "maxShare": 0.4
+    }
+  ],
+  "monsterCountIncreases": [
+    {
+      "monsterId": 1002,
+      "fromWave": 2,
+      "toWave": 3
+    }
+  ]
+}

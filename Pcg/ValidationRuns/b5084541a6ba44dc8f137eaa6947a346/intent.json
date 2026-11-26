@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "levelId": 1,
+  "waveCount": 5,
+  "allowedMonsterIds": [
+    1001,
+    1002
+  ],
+  "preferences": "第三波首次出现快速怪，数量零星；第四波仍仅少量混入，为第五波的集中出现留出对比。普通怪数量及第五波快速怪的具体只数在规则和需求范围内选择，以各波总量平稳增加为设计方向。",
+  "monsterWaveConstraints": [
+    {
+      "waveIndex": 1,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": 0,
+      "maxShare": 1.0
+    },
+    {
+      "waveIndex": 2,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": 0,
+      "maxShare": 1.0
+    },
+    {
+      "waveIndex": 3,
+      "monsterId": 1002,
+      "minCount": 1,
+      "maxCount": -1,
+      "maxShare": 1.0
+    },
+    {
+      "waveIndex": 4,
+      "monsterId": 1002,
+      "minCount": 1,
+      "maxCount": -1,
+      "maxShare": 1.0
+    },
+    {
+      "waveIndex": 5,
+      "monsterId": 1002,
+      "minCount": 20,
+      "maxCount": 30,
+      "maxShare": 1.0
+    }
+  ],
+  "monsterCountIncreases": []
+}

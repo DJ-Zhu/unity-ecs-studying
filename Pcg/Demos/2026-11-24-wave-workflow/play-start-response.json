@@ -1,0 +1,69 @@
+{
+  "runId": "20261124T094121950-0f36f4b4",
+  "status": "running",
+  "message": "等待逐波实体观测。",
+  "candidateHash": "af9647b3665de3c3268bea9837403fe4947907d504c1e91df0c189e827ffa934",
+  "runMode": "matchObservation",
+  "strategyId": "center-hold-v1",
+  "waveStatus": "running",
+  "seed": 20260918,
+  "waves": [
+    {
+      "waveIndex": 0,
+      "plannedTime": 5,
+      "actualTime": 0,
+      "observed": false,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 10
+        }
+      ],
+      "actual": []
+    },
+    {
+      "waveIndex": 1,
+      "plannedTime": 20,
+      "actualTime": 0,
+      "observed": false,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 19
+        },
+        {
+          "monsterId": 1002,
+          "count": 3
+        }
+      ],
+      "actual": []
+    },
+    {
+      "waveIndex": 2,
+      "plannedTime": 35,
+      "actualTime": 0,
+      "observed": false,
+      "expected": [
+        {
+          "monsterId": 1001,
+          "count": 27
+        },
+        {
+          "monsterId": 1002,
+          "count": 6
+        }
+      ],
+      "actual": []
+    }
+  ],
+  "match": {
+    "observed": false,
+    "outcome": "",
+    "baseHealth": 0,
+    "baseMaxHealth": 0,
+    "elapsedSeconds": 0,
+    "spawned": 0,
+    "killed": 0,
+    "remaining": 0
+  }
+}

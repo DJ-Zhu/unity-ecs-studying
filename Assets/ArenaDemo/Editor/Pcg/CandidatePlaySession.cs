@@ -15,12 +15,16 @@ namespace ArenaDemo.Editor.Pcg
         const string OwnedKey = Prefix + "Owned";
         const string JsonKey = Prefix + "Json";
         const string PathKey = Prefix + "Path";
+        const string SeedKey = Prefix + "Seed";
+        const string OwnerKey = Prefix + "Owner";
         const string PreviousSceneKey = Prefix + "PreviousStartScene";
 
         static CandidatePlaySession()
         {
             ArenaBootstrap.ResolveInitialContent -= ResolveContent;
             ArenaBootstrap.ResolveInitialContent += ResolveContent;
+            ArenaBootstrap.ResolveInitialSeed -= ResolveSeed;
+            ArenaBootstrap.ResolveInitialSeed += ResolveSeed;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
             EditorApplication.update += CheckCanceledStart;
             EditorApplication.quitting += ClearSession;
@@ -64,7 +68,18 @@ namespace ArenaDemo.Editor.Pcg
                 throw new ArgumentException("候选文件必须为 .json。", nameof(candidatePath));
 
             // 后续验证和试玩使用同一份文件快照。
-            string json = File.ReadAllText(path);
+            StartSnapshot(File.ReadAllText(path), path, null, "manual");
+        }
+
+        public static bool IsOwnedBy(string owner) => SessionState.GetBool(OwnedKey, false)
+            && SessionState.GetString(OwnerKey, "") == owner;
+
+        // 手动菜单和自动观测共用场景准备、兼容性检查与启动快照。
+        public static void StartSnapshot(string json, string path, uint? seed, string owner)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
+                throw new InvalidOperationException("请先退出运行模式并等待编译完成。");
+
             var startScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ArenaSceneSetup.ScenePath);
             if (startScene == null)
                 throw new InvalidOperationException("缺少 ArenaDemo 场景：" + ArenaSceneSetup.ScenePath);
@@ -93,6 +108,8 @@ namespace ArenaDemo.Editor.Pcg
             SessionState.SetString(JsonKey, json);
             SessionState.SetString(PathKey, path);
             SessionState.SetBool(OwnedKey, true);
+            SessionState.SetString(OwnerKey, owner);
+            SessionState.SetString(SeedKey, seed.HasValue ? seed.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
 
             try
             {
@@ -121,6 +138,14 @@ namespace ArenaDemo.Editor.Pcg
                 config.arenaSize * .5f);
         }
 
+        static uint ResolveSeed(ArenaBootstrap bootstrap, uint defaultSeed)
+        {
+            if (!SessionState.GetBool(OwnedKey, false) || bootstrap.gameObject.scene.path != ArenaSceneSetup.ScenePath)
+                return defaultSeed;
+
+            return uint.TryParse(SessionState.GetString(SeedKey, ""), out uint seed) ? seed : defaultSeed;
+        }
+
         static ArenaContent ResolveContent(ArenaBootstrap bootstrap)
         {
             if (!SessionState.GetBool(OwnedKey, false) || bootstrap.gameObject.scene.path != ArenaSceneSetup.ScenePath)
@@ -143,14 +168,15 @@ namespace ArenaDemo.Editor.Pcg
             }
             catch
             {
-                EditorApplication.delayCall += StopFailedStart;
+                string owner = SessionState.GetString(OwnerKey, "");
+                EditorApplication.delayCall += () => StopFailedStart(owner);
                 throw;
             }
         }
 
-        static void StopFailedStart()
+        static void StopFailedStart(string owner)
         {
-            if (EditorApplication.isPlaying)
+            if (IsOwnedBy(owner) && EditorApplication.isPlaying)
                 EditorApplication.isPlaying = false;
         }
 
@@ -179,6 +205,8 @@ namespace ArenaDemo.Editor.Pcg
             SessionState.EraseString(JsonKey);
             SessionState.EraseString(PathKey);
             SessionState.EraseString(PreviousSceneKey);
+            SessionState.EraseString(SeedKey);
+            SessionState.EraseString(OwnerKey);
         }
     }
 }

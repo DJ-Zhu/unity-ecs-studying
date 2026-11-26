@@ -1,0 +1,8 @@
+{
+    "runId": "20261123T090749470-08d06bb8",
+    "status": "invalid",
+    "message": "候选输入无效：/waveCount 字段不受当前契约支持。\n/allowedMonsterIds 字段不受当前契约支持。\n/preferences 字段不受当前契约支持。\n/monsterWaveConstraints 字段不受当前契约支持。\n/monsterCountIncreases 字段不受当前契约支持。\n/waves 字段缺失或类型不正确。",
+    "candidateHash": "24e559c54d6cd008178d35b4e4f3d78cb759b40ce6b64d9659ee17481cb66ac2",
+    "seed": 10,
+    "waves": []
+}

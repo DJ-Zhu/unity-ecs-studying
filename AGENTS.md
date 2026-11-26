@@ -2,7 +2,7 @@
 
 这是 Unity ArenaDemo / ECS 学习项目。先检查现状，再增量完成任务，保留用户已有的未提交改动。
 
-涉及 PCG 需求引导、Intent、候选关卡初稿与静态检查时，先读取 [.agents/skills/arena-pcg-draft/SKILL.md](.agents/skills/arena-pcg-draft/SKILL.md)。
+涉及 PCG 关卡生成、校验、修复或实机观测时，先读取 [.agents/skills/arena-pcg-draft/SKILL.md](.agents/skills/arena-pcg-draft/SKILL.md)。普通生成请求默认交付候选和整局实机报告；用户指定只做某一步时按其范围执行。
 
 候选与过程资料放在项目根 Pcg 下；不得将生成候选自动替换为正式 Resources 关卡。具体格式、规则及支持能力以当前代码和工具返回为准，文档用于导航。
 

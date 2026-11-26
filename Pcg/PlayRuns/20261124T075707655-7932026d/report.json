@@ -1,0 +1,102 @@
+{
+    "runId": "20261124T075707655-7932026d",
+    "status": "completed",
+    "message": "对局已失败，剩余波次未生成。",
+    "candidateHash": "a0bbab83f40007f6924d00b8446041d8cf4dc332595dda58bbfaa54c6c147c10",
+    "runMode": "matchObservation",
+    "strategyId": "center-hold-v1",
+    "waveStatus": "incomplete",
+    "seed": 71,
+    "waves": [
+        {
+            "waveIndex": 0,
+            "plannedTime": 5.0,
+            "actualTime": 5.020518559962511,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1002,
+                    "count": 10
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1002,
+                    "count": 10
+                }
+            ]
+        },
+        {
+            "waveIndex": 1,
+            "plannedTime": 20.0,
+            "actualTime": 20.019736560061574,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1002,
+                    "count": 40
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1002,
+                    "count": 40
+                }
+            ]
+        },
+        {
+            "waveIndex": 2,
+            "plannedTime": 35.0,
+            "actualTime": 35.018974551931024,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1002,
+                    "count": 90
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1002,
+                    "count": 90
+                }
+            ]
+        },
+        {
+            "waveIndex": 3,
+            "plannedTime": 50.0,
+            "actualTime": 0.0,
+            "observed": false,
+            "expected": [
+                {
+                    "monsterId": 1002,
+                    "count": 120
+                }
+            ],
+            "actual": []
+        },
+        {
+            "waveIndex": 4,
+            "plannedTime": 65.0,
+            "actualTime": 0.0,
+            "observed": false,
+            "expected": [
+                {
+                    "monsterId": 1002,
+                    "count": 120
+                }
+            ],
+            "actual": []
+        }
+    ],
+    "match": {
+        "observed": true,
+        "outcome": "lost",
+        "baseHealth": 0.0,
+        "baseMaxHealth": 200.0,
+        "elapsedSeconds": 41.95599364396185,
+        "spawned": 140,
+        "killed": 109,
+        "remaining": 31
+    }
+}

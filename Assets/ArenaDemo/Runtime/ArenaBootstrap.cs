@@ -35,6 +35,8 @@ namespace ArenaDemo
 #if UNITY_EDITOR
         // 候选试玩入口在场景启动时提供内容，文件读取留在编辑器侧。
         public static event System.Func<ArenaBootstrap, ArenaContent> ResolveInitialContent;
+        public static event System.Func<ArenaBootstrap, uint, uint> ResolveInitialSeed;
+        public static event System.Func<ArenaBootstrap, bool> OverrideEditorInput;
 #endif
 
         void Start()
@@ -54,12 +56,23 @@ namespace ArenaDemo
 #if UNITY_EDITOR
             initialContent = ResolveInitialContent?.Invoke(this);
 #endif
+            uint initialSeed = config.seed;
+#if UNITY_EDITOR
+            if (ResolveInitialSeed != null) initialSeed = ResolveInitialSeed(this, initialSeed);
+#endif
             // 普通 Play 时按场景配置加载正式关卡。
-            StartPreparedMatch(config, config.seed, initialContent ?? ArenaContent.Load(config));
+            StartPreparedMatch(config, initialSeed, initialContent ?? ArenaContent.Load(config));
+#if UNITY_EDITOR
+            // 首次模拟步前应用自动观测输入。
+            OverrideEditorInput?.Invoke(this);
+#endif
         }
 
         public void RestartMatch()
         {
+#if UNITY_EDITOR
+            if (OverrideEditorInput?.Invoke(this) == true) return;
+#endif
             if (world == null || !world.IsCreated)
                 return;
 
@@ -117,6 +130,10 @@ namespace ArenaDemo
         void Update()
         {
             if (!Ready) return;
+#if UNITY_EDITOR
+            // 自动观测由编辑器提供确定输入，屏蔽鼠标和 R 键。
+            if (OverrideEditorInput?.Invoke(this) == true) return;
+#endif
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame) RestartMatch();
             // 输入系统给出屏幕像素；投射到 y=0 平面后写入 PlayerCircle。
             bool hasMouse = Mouse.current != null;
@@ -214,6 +231,9 @@ namespace ArenaDemo
 
         public void RestartMatchNew()
         {
+#if UNITY_EDITOR
+            if (OverrideEditorInput?.Invoke(this) == true) return;
+#endif
             // 这个练习方法只重开已有对局；统一入口 RestartMatch 另外处理首次开始。
             if (!Ready)
                 return;

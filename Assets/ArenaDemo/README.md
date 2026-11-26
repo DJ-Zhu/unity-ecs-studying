@@ -58,6 +58,36 @@ PCG 有限修复入口：**Arena Demo > PCG > 有限修复**。AI 会话提出�
 
 2026-11-22 首次实测使用默认种子 20260918、基地血量 200、圆圈守在中央，以 3 倍速运行。三波在对局时间 5.0977、20.0502、35.0023 秒首次被观察到，类型与数量均符合预期。第三波出现时累计生成 84 只，已消灭 29 只。候选的 R 键重开、普通入口的两波对局，以及 130 项 EditMode 和 2 项 PlayMode 测试均通过。
 
+### 自动验证候选波次
+
+在编辑模式打开 **Arena Demo > PCG > 验证候选波次**，选取候选 JSON 并填写种子，点击「开始验证」。Unity 会进入 ArenaDemo 场景，以该种子开局，自动把圆圈放在基地中央。全部波次核对结束后退出播放，点击「刷新结果」查看报告。手动操作关卡请使用上面的「试玩候选关卡」。
+
+预期来自输入 JSON。每波的计划时间是各波等待秒数的累计值，预期数量按怪物 ID 汇总。实际值在刷怪系统完成每一波时采集，此时新生实体还没移动或受伤。报告中的 `waveIndex` 从 0 开始，`actualTime` 是对局秒数，允许一帧的时间差。`observed` 为 false 表示这一波还没有观测值。
+
+AI 可以用 `pcg_start_wave_check(candidateJson, seed)` 开始，等 Unity 切换播放模式后用 `pcg_get_wave_check(runId)` 读取进展。记录在项目根目录 `Pcg/PlayRuns/<runId>/`。当状态为 `passed`，报告中每波的时间和怪物组合均已核对。若基地提前失守，结果为 `incomplete`，尚未出现的波次仍待验证。该检查衡量刷怪执行情况，难度评分另行评估。
+
+第一次手动操作可以选[四波候选](../../Pcg/ValidationRuns/8a02fa25947f4a958131ef240a57b3ba/candidate.json)，种子填 `71`。第四波计划在对局第 50 秒生成，包含 42 只普通怪和 6 只快速怪。打开新报告的 `waves[3]`，对照 `expected` 和 `actual` 两列。之前的[四波实机报告](../../Pcg/PlayRuns/20261123T090540978-2c0a1cc8/report.json)可作参考。
+
+### 用同一份候选观察完整对局
+
+在 Unity 编辑器**顶部主菜单**打开 **Arena Demo > PCG > 观察候选整局**。选择上面的四波候选，种子仍填 `71`，点击「开始整局观察」。最后一波出现后继续看，直到基地被摧毁或场上怪物全部被消灭。Unity 自动退出播放后点「刷新结果」。AI 可调用 `pcg_start_match_observation(candidateJson, seed)`，再通过与波次验证相同的 `pcg_get_wave_check(runId)` 取回报告。
+
+读报告时可以依次回答三个问题。
+
+1. `status` 说明工具进行到了哪里。整局取得胜负时为 `completed`。
+2. `waveStatus` 说明刷怪核对到了哪里。最后一波按配置出现时即可为 `passed`，此时对局可能还在进行。如果基地在后续波次出现前失守，剩余波次缺少实测，值为 `incomplete`。
+3. `match.observed` 为真时，`match.outcome` 是该次实际胜负。`baseHealth` / `baseMaxHealth` 是终局基地血量，`elapsedSeconds` 是对局秒数。`spawned`、`killed`、`remaining` 分别是累计出生、累计击杀、终局场上存活数。当前策略 `center-hold-v1` 全程把攻击圆放在基地中央。对比结果时还可以查看同目录 `request.json` 中的种子、Unity 版本、玩法程序集标识和怪物表指纹。
+
+**连着读两步代码时**，先在 [CandidateWaveWindow.cs](Editor/Pcg/CandidateWaveWindow.cs) 找两个 `MenuItem` 和 `StartRun()`，看同一个窗口如何把所选文件和种子传到不同入口。再到 [CandidateWaveRun.cs](Editor/Pcg/CandidateWaveRun.cs) 找 `OnWaveSpawned`，沿 `Observe()` 去看[预期和实测如何对照](Editor/Pcg/CandidateWaveVerifier.cs)，最后回到 `CandidateWaveRun.Update()` 和 `CompleteMatch()` 看谁决定结束观察。Test Runner 里的 `ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart` 写死三波归档样本，方便发现今后改坏了原有行为。日常换候选从顶部主菜单进入。
+
+同一份四波候选和种子 `71` 有两份可直接打开的记录。[波次报告](../../Pcg/PlayRuns/20261124T075556382-dbc742cb/report.json)在第 50.02 秒记录了最后一波。[整局报告](../../Pcg/PlayRuns/20261124T075416734-3edf7c74/report.json)记录了第 66.35 秒基地失守，当时累计出生 118 只、击杀 116 只、存活 2 只。另一个专门构造的[五波快速怪样本](../../Pcg/PlayRuns/20261124T075707655-7932026d/report.json)在第三波后失守，可对照最后两波的 `observed=false`。
+
+想看胜局时，从同一窗口选择[两波普通怪候选](../../Pcg/PlayRuns/20261124T075758761-083fde8f/candidate.json)，种子填 `71`。这次观察在第 35.51 秒结束，30 只全部被消灭，基地剩余 148.26 / 200。[胜局报告](../../Pcg/PlayRuns/20261124T075758761-083fde8f/report.json)
+
+### 从需求跑到整局报告
+
+从 [PCG 学习演示](../../Pcg/Demos/README.md) 打开完整案例。演示包含自然语言需求、模型初稿、静态校验、有限修复、重复候选停止和 Unity 终局报告。新对话的调用方式和复现步骤也收在这里。
+
 ### 出生位置
 
 运行时只生成出生位置，不随机改变所加载关卡的波次数量或时间。编辑器外的 AI 工作流可以生成另一份候选 JSON，但不会自动替换正式关卡。

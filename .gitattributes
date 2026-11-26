@@ -2,6 +2,11 @@
 * text=auto
 *.cs text eol=lf
 *.json text eol=lf
+# PCG reports hash the original candidate and Intent text, including line endings.
+Pcg/**/candidate.json -text !eol
+Pcg/**/intent.json -text !eol
+Pcg/Demos/**/*-candidate.json -text !eol
+Pcg/Demos/**/*-fixture.json -text !eol
 *.md text eol=lf
 *.yaml text eol=lf
 *.yml text eol=lf

@@ -1,0 +1,25 @@
+{
+  "stage": "matchObservationFinished",
+  "transport": "localEditor",
+  "seed": 20260918,
+  "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "generationStatus": "ready",
+  "promptHash": "2fe6fe1228988545e551c4a972b065cd4044e817341edd4c99ebb2c057f200ac",
+  "staticStatus": "passed",
+  "playStatus": "completed",
+  "candidateHash": "5fd42cb8b2d1e2e3ba8a6ff0d9fa8b88d0270f5e04b7ab8935c64e84aafa5307",
+  "validationId": "ad1f475e7adb445dacb0045397b06fb5",
+  "validationArchive": "Pcg/ValidationRuns/ad1f475e7adb445dacb0045397b06fb5/report.json",
+  "playRunId": "20261126T154405963-9f2f4f68",
+  "waveStatus": "passed",
+  "strategyId": "center-hold-v1",
+  "playArchive": "Pcg/PlayRuns/20261126T154405963-9f2f4f68/report.json",
+  "matchOutcome": "won",
+  "repairSmokeTest": {
+    "attemptsUsed": 1,
+    "archive": "Pcg/RepairRuns/5c0fd761a38943199352f0ca9dc8f82d/summary.json",
+    "runId": "5c0fd761a38943199352f0ca9dc8f82d",
+    "fixture": "wave1NormalCount=9",
+    "status": "passed"
+  }
+}

@@ -1,0 +1,97 @@
+{
+    "runId": "20261123T090540978-2c0a1cc8",
+    "status": "passed",
+    "message": "所有波次的实体类型、数量和生成时间均相符。",
+    "candidateHash": "d0d52257ea8599d52b3bb72bca927a37123a140935f1c0e64dad2f8450e65425",
+    "seed": 71,
+    "waves": [
+        {
+            "waveIndex": 0,
+            "plannedTime": 5.0,
+            "actualTime": 5.003226986154914,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ]
+        },
+        {
+            "waveIndex": 1,
+            "plannedTime": 20.0,
+            "actualTime": 20.017958289012313,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 24
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 24
+                }
+            ]
+        },
+        {
+            "waveIndex": 2,
+            "plannedTime": 35.0,
+            "actualTime": 35.000131071545184,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 33
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 33
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ]
+        },
+        {
+            "waveIndex": 3,
+            "plannedTime": 50.0,
+            "actualTime": 50.02670015208423,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 42
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 6
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 42
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 6
+                }
+            ]
+        }
+    ]
+}

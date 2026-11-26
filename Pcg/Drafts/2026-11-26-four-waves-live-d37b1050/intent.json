@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "levelId": 1,
+  "waveCount": 4,
+  "allowedMonsterIds": [
+    1001,
+    1002
+  ],
+  "preferences": "从第三波开始混入零星快速怪，后两波均以普通怪为主。各波总量和快速怪的具体数量由生成者选择。",
+  "monsterWaveConstraints": [
+    {
+      "waveIndex": 1,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": 0,
+      "maxShare": 1
+    },
+    {
+      "waveIndex": 2,
+      "monsterId": 1002,
+      "minCount": 0,
+      "maxCount": 0,
+      "maxShare": 1
+    },
+    {
+      "waveIndex": 3,
+      "monsterId": 1002,
+      "minCount": 1,
+      "maxCount": -1,
+      "maxShare": 1
+    },
+    {
+      "waveIndex": 4,
+      "monsterId": 1002,
+      "minCount": 1,
+      "maxCount": -1,
+      "maxShare": 1
+    }
+  ],
+  "monsterCountIncreases": []
+}

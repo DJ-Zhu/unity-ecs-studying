@@ -1,0 +1,36 @@
+{
+  "reportSchemaVersion": 1,
+  "validatorVersion": "pcg-static-2",
+  "validationId": "50b5b584fce74fb2bff5741ecc29fe8a",
+  "createdAtUtc": "2026-11-24T09:41:53.4780156Z",
+  "candidateHash": "72e8c1f2757324b36dd8d6282f03dc1d7d9295738c9055848fd35d7f5032d583",
+  "intentHash": "dbbcfb260c2e535349aff6236ca7ca7c037257664470244b4ab70e873363576a",
+  "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "rulesetId": "wave-count-delay-2026-10-31-r2",
+  "scope": "static",
+  "status": "rejected",
+  "completedStages": [
+    "context.integrity",
+    "context.current",
+    "catalog",
+    "intent",
+    "candidate.structure",
+    "candidate.runtime",
+    "candidate.pcg"
+  ],
+  "issues": [
+    {
+      "code": "INTENT_MONSTER_SHARE",
+      "stage": "candidate.pcg",
+      "severity": "error",
+      "path": "/waves/2/groups",
+      "message": "怪物占该波总数的比例超过 Intent 上限。",
+      "actual": {
+        "count": 14,
+        "total": 33
+      },
+      "expected": 0.4
+    }
+  ]
+}

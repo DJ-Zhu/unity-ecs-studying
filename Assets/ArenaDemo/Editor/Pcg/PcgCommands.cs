@@ -4,6 +4,36 @@ namespace ArenaDemo.Editor.Pcg
 {
     public static class PcgCommands
     {
+        [CliCommand("pcg_start_wave_check", "在真实场景运行候选并核对逐波出生，返回运行 ID。",
+            MainThreadRequired = true, Tags = new[] { "pcg" })]
+        public static CandidateWaveReport StartWaveCheck(
+            [CliArg("candidateJson", "完整候选关卡 JSON 文本。")] string candidateJson,
+            [CliArg("seed", "本局正整数种子。")] long seed)
+        {
+            if (seed < 1 || seed > uint.MaxValue)
+                throw new System.ArgumentOutOfRangeException(nameof(seed), "种子须在 1 至 4294967295 之间。");
+
+            return CandidateWaveRun.Start(candidateJson, (uint)seed);
+        }
+
+        [CliCommand("pcg_start_match_observation", "以固定中心圆圈运行候选至胜负，记录基地血量等，返回运行 ID。",
+            MainThreadRequired = true, Tags = new[] { "pcg" })]
+        public static CandidateWaveReport StartMatchObservation(
+            [CliArg("candidateJson", "完整候选关卡 JSON 文本。")] string candidateJson,
+            [CliArg("seed", "本局正整数种子。")] long seed)
+        {
+            if (seed < 1 || seed > uint.MaxValue)
+                throw new System.ArgumentOutOfRangeException(nameof(seed), "种子须在 1 至 4294967295 之间。");
+
+            return CandidateWaveRun.StartMatchObservation(candidateJson, (uint)seed);
+        }
+
+        [CliCommand("pcg_get_wave_check", "按运行 ID 读取波次验证或整局观察的状态和结果；运行中可继续轮询。",
+            MainThreadRequired = true, Tags = new[] { "pcg" })]
+        public static CandidateWaveReport GetWaveCheck(
+            [CliArg("runId", "启动波次验证或整局观察时返回的运行 ID。")] string runId)
+            => CandidateWaveRun.Get(runId);
+
         [CliCommand("pcg_start_repair_run", "开始最多两次修复的运行，保存输入并决定下一步；不调用模型。",
             MainThreadRequired = true, Tags = new[] { "pcg" })]
         public static RepairRunSummary StartRepairRun([CliArg("request", "原始需求、初稿、Intent 与 Context JSON 文本。 ")] RepairTaskRequest request)

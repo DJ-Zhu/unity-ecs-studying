@@ -8,6 +8,11 @@ namespace ArenaDemo
     [UpdateBefore(typeof(EnemyMoveSystem))]
     public partial class WaveSpawnSystem : SystemBase
     {
+#if UNITY_EDITOR
+        // 一帧内可以连续生成多波。验证工具在每波结束、移动和伤害执行前读取实际出生的实体。
+        public static event System.Action<EntityManager, int, double, float> WaveSpawned;
+#endif
+
         protected override void OnCreate() => RequireForUpdate<GameState>();
         protected override void OnUpdate()
         {
@@ -34,6 +39,9 @@ namespace ArenaDemo
                         CreateEnemyEntity(point, definition);
                     }
                 }
+#if UNITY_EDITOR
+                WaveSpawned?.Invoke(EntityManager, game.NextWave, game.Elapsed, SystemAPI.Time.DeltaTime);
+#endif
                 game.Spawned += wave.Count;
                 game.NextWave++;
                 if (game.NextWave < waveCount)

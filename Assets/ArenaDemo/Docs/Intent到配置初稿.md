@@ -12,6 +12,8 @@
 
 > 使用 $arena-pcg-draft，帮我生成四波关卡。前两波只有普通怪，快速怪从第三波开始，具体数量由你在规则范围内决定。
 
+这类生成请求默认会在静态通过后进入 Unity 观察整局，并交付同一候选的实机报告。如果只想看配置，可以明确说“只要初稿，做完静态检查就停”。静态拒绝时按本次授权决定是否修复。
+
 项目根目录 `AGENTS.md` 指向 `.agents/skills/arena-pcg-draft/SKILL.md`；后者保存需求引导、工具调用顺序和报告处理方式。该 skill 随仓库保存，适用的 Codex 会话可发现；普通聊天若不能访问项目，使用下方菜单复制任务的方式。
 
 需求不明确时，Agent 应先获取当前目录和规则，再集中询问影响设计的关键选择；需求已经明确或用户允许自由选择时，直接整理 Intent 并继续。实际协调者是执行 skill 的 Agent，文件自身不运行后台任务。工具连接失败会说明故障，不把历史 Context 当成刚读取的资料。
@@ -25,6 +27,10 @@
 5. 把任务交给 AI，取得候选 JSON 和设计说明，粘贴或读取到候选区域，点击“校验并保存快照”。不自动修复。
 
 有 MCP/CLI 的 AI 可以直接调用 `pcg_get_generation_context` → `pcg_prepare_generation` → 生成初稿 → `pcg_validate_candidate`。没有工具的模型通过复制任务、人工粘贴候选衔接。两者使用同一 C# 核心。
+
+### Codex 与 Unity 使用不同 Windows 账户时
+
+若当前会话无法读取 Unity CLI 或 Pipeline 连接凭据，请从日常 Windows 账户打开本项目和桌面版 Codex，在本地 Codex 会话使用已配置的官方 Unity MCP。调用 `pcg_get_generation_context` 并核对返回的 `contentHash`，确认连上当前编辑器后再继续。MCP 或 CLI 都不可用时，记录阻塞阶段和原始错误，可用上文的 Unity 菜单完成手动准备和校验。
 
 ## 需求引导
 

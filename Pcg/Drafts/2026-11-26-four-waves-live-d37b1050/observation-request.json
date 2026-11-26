@@ -1,0 +1,4 @@
+{
+  "candidateJson": "{\n  \"schemaVersion\": 1,\n  \"levelId\": 1,\n  \"waves\": [\n    { \"delaySeconds\": 5, \"groups\": [{ \"monsterId\": 1001, \"count\": 10 }] },\n    { \"delaySeconds\": 15, \"groups\": [{ \"monsterId\": 1001, \"count\": 22 }] },\n    { \"delaySeconds\": 15, \"groups\": [{ \"monsterId\": 1001, \"count\": 30 }, { \"monsterId\": 1002, \"count\": 2 }] },\n    { \"delaySeconds\": 15, \"groups\": [{ \"monsterId\": 1001, \"count\": 39 }, { \"monsterId\": 1002, \"count\": 3 }] }\n  ]\n}",
+  "seed": 20260918
+}

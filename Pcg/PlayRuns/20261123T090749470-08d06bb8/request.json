@@ -1,0 +1,10 @@
+{
+    "runId": "20261123T090749470-08d06bb8",
+    "candidateHash": "24e559c54d6cd008178d35b4e4f3d78cb759b40ce6b64d9659ee17481cb66ac2",
+    "createdUtc": "2026-11-23T09:07:49.4714775Z",
+    "scenePath": "Assets/ArenaDemo/Scenes/ArenaDemo.unity",
+    "inputPolicy": "固定地面原点圆圈；屏蔽鼠标、R 和重开按钮；场景默认属性。",
+    "requestedSeed": 10,
+    "effectiveSeed": 10,
+    "timeoutSeconds": 300.0
+}

@@ -1,0 +1,36 @@
+{
+  "reportSchemaVersion": 1,
+  "validatorVersion": "pcg-static-2",
+  "validationId": "8c41aaa772cd44b7a501a061e88930b2",
+  "createdAtUtc": "2026-11-26T15:45:46.6529148Z",
+  "candidateHash": "ee4f6365949fa9bb25c68bf95e34c9f8317441dc95150324a91b057ca4f00002",
+  "intentHash": "701f40aa97b5b0c4a74ddbe8918314e4d60eb454bb4ffb115fc85d02536c95d8",
+  "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+  "rulesetId": "wave-count-delay-2026-10-31-r2",
+  "scope": "static",
+  "status": "rejected",
+  "completedStages": [
+    "context.integrity",
+    "context.current",
+    "catalog",
+    "intent",
+    "candidate.structure",
+    "candidate.runtime",
+    "candidate.pcg"
+  ],
+  "issues": [
+    {
+      "code": "WAVE_TOTAL_OUT_OF_RANGE",
+      "stage": "candidate.pcg",
+      "severity": "error",
+      "path": "/waves/0/groups",
+      "message": "第 1 波合计数量必须为 10～10。",
+      "actual": 9,
+      "expected": {
+        "min": 10,
+        "max": 10
+      }
+    }
+  ]
+}

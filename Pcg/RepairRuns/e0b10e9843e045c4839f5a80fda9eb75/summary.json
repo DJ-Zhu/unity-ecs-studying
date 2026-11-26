@@ -1,0 +1,37 @@
+{
+  "runSchemaVersion": 1,
+  "workflowVersion": "pcg-repair-loop-1",
+  "runId": "e0b10e9843e045c4839f5a80fda9eb75",
+  "status": "passed",
+  "stopReason": null,
+  "attemptsUsed": 1,
+  "maxAttempts": 2,
+  "currentReport": {
+    "reportSchemaVersion": 1,
+    "validatorVersion": "pcg-static-2",
+    "validationId": "1b8550216a9c4d8e8cf8bc587790a34e",
+    "createdAtUtc": "2026-11-24T09:43:02.5470618Z",
+    "candidateHash": "a58cf5f0cc929c4e6bee94ed6094da3edd52ee4564f0454c4cd7ae7e334492e7",
+    "intentHash": "dbbcfb260c2e535349aff6236ca7ca7c037257664470244b4ab70e873363576a",
+    "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "rulesetId": "wave-count-delay-2026-10-31-r2",
+    "scope": "static",
+    "status": "passed",
+    "completedStages": [
+      "context.integrity",
+      "context.current",
+      "catalog",
+      "intent",
+      "candidate.structure",
+      "candidate.runtime",
+      "candidate.pcg"
+    ],
+    "issues": []
+  },
+  "nextTask": null,
+  "candidateComparisonHashes": [
+    "json:4026888fa2b9f8cafc6355bf6ff2593aab66692d99ddb5b9fdb6ed534e963093",
+    "json:aea6fc474908e843a77c7ae100184e656e434c23f2dfd3b066dc513613edd691"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+    "runId": "20261123T090226394-c0532d2a",
+    "status": "passed",
+    "message": "所有波次的实体类型、数量和生成时间均相符。",
+    "candidateHash": "be792f726e5f522a286fd2a1ac428fa7c97e4729cd99a754e33f5a02b1a2cc8b",
+    "seed": 20260918,
+    "waves": [
+        {
+            "waveIndex": 0,
+            "plannedTime": 5.0,
+            "actualTime": 5.004249767865986,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ]
+        },
+        {
+            "waveIndex": 1,
+            "plannedTime": 20.0,
+            "actualTime": 20.053255564998835,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 21
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 21
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ]
+        },
+        {
+            "waveIndex": 2,
+            "plannedTime": 35.0,
+            "actualTime": 35.01860488159582,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 30
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 20
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 30
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 20
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,48 @@
+{
+  "runSchemaVersion": 1,
+  "workflowVersion": "pcg-repair-loop-1",
+  "runId": "01c1f653c9094fb89211f264ef3086a6",
+  "status": "stopped",
+  "stopReason": "repeated_candidate",
+  "attemptsUsed": 1,
+  "maxAttempts": 2,
+  "currentReport": {
+    "reportSchemaVersion": 1,
+    "validatorVersion": "pcg-static-2",
+    "validationId": "d6408ed59d20451ca83baca16354e17e",
+    "createdAtUtc": "2026-11-24T09:42:32.9273435Z",
+    "candidateHash": "0bb66bc44dca1e81eb152a52c5c5f15f73e06533b3dc887703caa9ec5a5cea21",
+    "intentHash": "dbbcfb260c2e535349aff6236ca7ca7c037257664470244b4ab70e873363576a",
+    "contextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "currentContextHash": "ba6b4533548fff344d243fb2b600a62a21b44aafe084923ea51fa5cba30496ec",
+    "rulesetId": "wave-count-delay-2026-10-31-r2",
+    "scope": "static",
+    "status": "rejected",
+    "completedStages": [
+      "context.integrity",
+      "context.current",
+      "catalog",
+      "intent"
+    ],
+    "issues": [
+      {
+        "code": "FIELD_UNKNOWN",
+        "stage": "candidate.structure",
+        "severity": "error",
+        "path": "/baseHealth",
+        "message": "字段不受当前契约支持。",
+        "actual": "baseHealth",
+        "expected": [
+          "schemaVersion",
+          "levelId",
+          "waves"
+        ]
+      }
+    ]
+  },
+  "nextTask": null,
+  "candidateComparisonHashes": [
+    "json:73345c54a1d4699fdd53381c25ed9337aae121c93f4317de2661dc3d8009d082",
+    "json:73345c54a1d4699fdd53381c25ed9337aae121c93f4317de2661dc3d8009d082"
+  ]
+}

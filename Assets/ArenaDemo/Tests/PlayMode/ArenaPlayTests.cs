@@ -73,6 +73,8 @@ namespace ArenaDemo.Tests
         void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
 
 #if UNITY_EDITOR
+        // 固定样本回归，覆盖三波归档与重开。要换候选和种子，请从顶部 Arena Demo > PCG
+        // 打开「验证候选波次」或「观察候选整局」，两个入口都在 CandidateWaveWindow。
         [UnityTest]
         public IEnumerator ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart()
         {

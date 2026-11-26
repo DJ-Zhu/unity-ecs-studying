@@ -1,0 +1,15 @@
+{
+    "runId": "20261126T154405963-9f2f4f68",
+    "candidateHash": "5fd42cb8b2d1e2e3ba8a6ff0d9fa8b88d0270f5e04b7ab8935c64e84aafa5307",
+    "createdUtc": "2026-11-26T15:44:05.9681813Z",
+    "scenePath": "Assets/ArenaDemo/Scenes/ArenaDemo.unity",
+    "inputPolicy": "固定地面原点圆圈；屏蔽鼠标、R 和重开按钮；场景默认属性。",
+    "runMode": "matchObservation",
+    "strategyId": "center-hold-v1",
+    "unityVersion": "6000.6.1f1",
+    "runtimeModuleVersionId": "742f5493-2cd9-45ef-8147-78d9d0b3da7e",
+    "monsterCatalogHash": "f9a569536a94f6a7221e3f76dc736e9af2d3ce4f6cf9650c7b669a784f307bfb",
+    "requestedSeed": 20260918,
+    "effectiveSeed": 20260918,
+    "timeoutSeconds": 300.0
+}

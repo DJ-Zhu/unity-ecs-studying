@@ -1,0 +1,8 @@
+{
+    "levelId": 1,
+    "arenaSize": 50.0,
+    "seed": 20260918,
+    "baseHealth": 200.0,
+    "circleRadius": 5.0,
+    "circleDamagePerSecond": 12.0
+}

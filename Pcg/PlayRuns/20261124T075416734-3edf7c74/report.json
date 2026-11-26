@@ -1,0 +1,110 @@
+{
+    "runId": "20261124T075416734-3edf7c74",
+    "status": "completed",
+    "message": "已记录真实对局结果。",
+    "candidateHash": "d0d52257ea8599d52b3bb72bca927a37123a140935f1c0e64dad2f8450e65425",
+    "runMode": "matchObservation",
+    "strategyId": "center-hold-v1",
+    "waveStatus": "passed",
+    "seed": 71,
+    "waves": [
+        {
+            "waveIndex": 0,
+            "plannedTime": 5.0,
+            "actualTime": 5.066078728064895,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 10
+                }
+            ]
+        },
+        {
+            "waveIndex": 1,
+            "plannedTime": 20.0,
+            "actualTime": 20.020734691992402,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 24
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 24
+                }
+            ]
+        },
+        {
+            "waveIndex": 2,
+            "plannedTime": 35.0,
+            "actualTime": 35.01258606091142,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 33
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 33
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 3
+                }
+            ]
+        },
+        {
+            "waveIndex": 3,
+            "plannedTime": 50.0,
+            "actualTime": 50.04457874642685,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 42
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 6
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 42
+                },
+                {
+                    "monsterId": 1002,
+                    "count": 6
+                }
+            ]
+        }
+    ],
+    "match": {
+        "observed": true,
+        "outcome": "lost",
+        "baseHealth": 0.0,
+        "baseMaxHealth": 200.0,
+        "elapsedSeconds": 66.3457568907179,
+        "spawned": 118,
+        "killed": 116,
+        "remaining": 2
+    }
+}

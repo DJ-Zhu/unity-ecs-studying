@@ -1,0 +1,1 @@
+{"schemaVersion":1,"levelId":1,"waves":[{"delaySeconds":5,"groups":[{"monsterId":1002,"count":10}]},{"delaySeconds":15,"groups":[{"monsterId":1002,"count":40}]},{"delaySeconds":15,"groups":[{"monsterId":1002,"count":90}]},{"delaySeconds":15,"groups":[{"monsterId":1002,"count":120}]},{"delaySeconds":15,"groups":[{"monsterId":1002,"count":120}]}]}
