@@ -53,14 +53,27 @@ namespace ArenaDemo
             manager.DestroyEntity(query);
         }
 
+        internal static Entity CreateEnemyEntity(EntityManager manager, float2 point, EnemyDefinition definition)
+        {
+            var enemy = manager.CreateEntity(typeof(Enemy), typeof(EnemyType), typeof(EnemyAppearance), typeof(EnemyStats), typeof(ArenaOwned), typeof(Health), typeof(LocalTransform));
+            manager.SetComponentData(enemy, LocalTransform.FromPosition(new float3(point.x, 0.6f * definition.Appearance.Scale, point.y)));
+            manager.SetComponentData(enemy, new Health { Current = definition.MaxHealth, Maximum = definition.MaxHealth });
+            manager.SetComponentData(enemy, definition.Stats);
+            manager.SetComponentData(enemy, new EnemyType { Id = definition.Id });
+            manager.SetComponentData(enemy, definition.Appearance);
+            return enemy;
+        }
+
         // 默认 World 会自动发现这些系统；隔离验证使用同一组真实系统。
         public static ArenaSimulationGroup AddSystemsToTestWorld(World world)
         {
             var group = world.GetOrCreateSystemManaged<ArenaSimulationGroup>();
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WaveSpawnSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BehaviorTreeSystem>());
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<EnemyMoveSystem>());
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CircleDamageSystem>());
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<EnemyDeathSystem>());
+            group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<SummonSpawnSystem>());
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BaseAttackSystem>());
             group.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchOutcomeSystem>());
             group.SortSystems();

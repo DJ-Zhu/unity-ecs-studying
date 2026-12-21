@@ -55,16 +55,17 @@ namespace ArenaDemo.Tests
         }
 
         [Test]
-        public void ThirdTypeNeedsOnlyDataAndSharesSpawnSystem()
+        public void AdditionalTypeNeedsOnlyDataAndSharesSpawnSystem()
         {
             var json = ReadJson();
-            var third = JSON.Parse(json["tbmonster"][0].ToString());
-            third["id"] = 1003; third["name"] = "测试重型怪"; third["max_health"] = 60; third["speed"] = 1;
-            json["tbmonster"].AsArray.Add(third);
+            const int testMonsterId = 1999;
+            var additional = JSON.Parse(json["tbmonster"][0].ToString());
+            additional["id"] = testMonsterId; additional["name"] = "测试重型怪"; additional["max_health"] = 60; additional["speed"] = 1;
+            json["tbmonster"].AsArray.Add(additional);
             var levelData = LevelJson.Load(1);
-            levelData.waves[0].groups[1].monsterId = 1003;
+            levelData.waves[0].groups[1].monsterId = testMonsterId;
             var content = Content(json, levelData);
-            using var world = new World("Third monster test");
+            using var world = new World("Additional monster test");
             var level = ScriptableObject.CreateInstance<LevelConfig>();
             try
             {
@@ -73,10 +74,10 @@ namespace ArenaDemo.Tests
                 world.SetTime(new TimeData(5, 5)); world.GetOrCreateSystemManaged<WaveSpawnSystem>().Update();
                 using var query = manager.CreateEntityQuery(typeof(Enemy), typeof(EnemyType));
                 using var entities = query.ToEntityArray(Allocator.Temp);
-                var thirdEntities = entities.Where(e => manager.GetComponentData<EnemyType>(e).Id == 1003).ToArray();
-                Assert.That(thirdEntities.Length, Is.EqualTo(2));
-                Assert.That(manager.GetComponentData<Health>(thirdEntities[0]).Maximum, Is.EqualTo(60));
-                Assert.That(manager.GetComponentData<EnemyStats>(thirdEntities[0]).Speed, Is.EqualTo(1));
+                var additionalEnemies = entities.Where(e => manager.GetComponentData<EnemyType>(e).Id == testMonsterId).ToArray();
+                Assert.That(additionalEnemies.Length, Is.EqualTo(2));
+                Assert.That(manager.GetComponentData<Health>(additionalEnemies[0]).Maximum, Is.EqualTo(60));
+                Assert.That(manager.GetComponentData<EnemyStats>(additionalEnemies[0]).Speed, Is.EqualTo(1));
             }
             finally { UnityEngine.Object.DestroyImmediate(level); }
         }

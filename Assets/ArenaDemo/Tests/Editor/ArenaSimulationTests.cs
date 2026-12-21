@@ -57,6 +57,113 @@ namespace ArenaDemo.Tests
             manager.SetComponentData(match, circle);
         }
 
+        Entity SpawnSummoner(float x)
+        {
+            var level = new LevelData
+            {
+                schemaVersion = 1,
+                levelId = config.levelId,
+                waves = new[]
+                {
+                    new LevelWaveData
+                    {
+                        delaySeconds = 1,
+                        groups = new[] { new LevelGroupData { monsterId = 1003, count = 1 } }
+                    }
+                }
+            };
+            var content = ArenaContent.FromLevel(ArenaContent.LoadTables(), level, config.levelId, config.arenaSize * 0.5f);
+            ArenaSimulation.Clear(manager);
+            match = ArenaSimulation.CreateMatch(manager, config, config.seed, content);
+            elapsed = 1;
+            world.SetTime(new TimeData(elapsed, 1));
+            world.GetExistingSystemManaged<WaveSpawnSystem>().Update();
+            using var enemies = manager.CreateEntityQuery(typeof(Enemy));
+            var summoner = enemies.GetSingletonEntity();
+            Assert.That(manager.GetComponentData<EnemyType>(summoner).Id, Is.EqualTo(1003));
+            var transform = manager.GetComponentData<LocalTransform>(summoner);
+            transform.Position = new float3(x, transform.Position.y, 0);
+            manager.SetComponentData(summoner, transform);
+            return summoner;
+        }
+
+        [Test]
+        public void SummonerStopsMovingWhileCastingAndSpawnsTwoNormalEnemies()
+        {
+            var summoner = SpawnSummoner(8);
+            using var summons = manager.CreateEntityQuery(typeof(Summoned));
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CooldownRemaining, Is.EqualTo(3).Within(0.0001));
+            Step(2.75f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Moving));
+            Assert.That(manager.GetComponentData<LocalTransform>(summoner).Position.x, Is.LessThan(8));
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Casting));
+            var castingPosition = manager.GetComponentData<LocalTransform>(summoner).Position;
+
+            var castElapsed = manager.GetComponentData<SummonState>(summoner).CastElapsed;
+            Step(1.25f - castElapsed);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Casting));
+            Assert.That(manager.GetComponentData<LocalTransform>(summoner).Position, Is.EqualTo(castingPosition));
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+
+            Step(0.25f);
+            using var summonedEnemies = summons.ToEntityArray(Allocator.Temp);
+            Assert.That(summonedEnemies.Length, Is.EqualTo(2));
+            foreach (var summoned in summonedEnemies)
+            {
+                Assert.That(manager.GetComponentData<EnemyType>(summoned).Id, Is.EqualTo(1001));
+                Assert.That(manager.HasComponent<SummonState>(summoned), Is.False);
+            }
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CooldownRemaining, Is.EqualTo(10).Within(0.0001));
+            Assert.That(State.NextWave, Is.EqualTo(1));
+            Assert.That(State.Spawned, Is.EqualTo(1)); // 技能额外生成的两只不计入计划波次。
+            Step(0.25f);
+            Assert.That(summons.CalculateEntityCount(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ContinuousCoverageInterruptsSummonAndFreezesCooldownDuringStun()
+        {
+            var summoner = SpawnSummoner(2);
+            Step(2.75f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Attacking));
+            var baseHealth = manager.GetComponentData<Health>(Home).Current;
+            Assert.That(baseHealth, Is.LessThan(config.baseHealth));
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Casting));
+
+            Circle(true, 2);
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CoveredElapsed, Is.EqualTo(0.25f).Within(0.0001));
+            Circle(false);
+            Step(0.9375f); // 留到读条最后一帧同时满足打断阈值，验证打断优先。
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CoveredElapsed, Is.Zero);
+            Circle(true, 2);
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Casting));
+            Step(0.0625f);
+            Circle(false);
+
+            var stun = manager.GetComponentData<SummonState>(summoner);
+            Assert.That(stun.Phase, Is.EqualTo(SummonPhase.Stunned));
+            Assert.That(stun.StunRemaining, Is.EqualTo(4).Within(0.0001));
+            Assert.That(stun.CooldownRemaining, Is.EqualTo(10).Within(0.0001));
+            Assert.That(stun.SpawnPending, Is.False);
+            Step(3.75f);
+            var stillStunned = manager.GetComponentData<SummonState>(summoner);
+            Assert.That(stillStunned.Phase, Is.EqualTo(SummonPhase.Stunned));
+            Assert.That(stillStunned.CooldownRemaining, Is.EqualTo(10).Within(0.0001));
+            Assert.That(manager.GetComponentData<Health>(Home).Current, Is.EqualTo(baseHealth));
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.Not.EqualTo(SummonPhase.Stunned));
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CooldownRemaining, Is.EqualTo(10));
+            Step(0.25f);
+            Assert.That(manager.GetComponentData<SummonState>(summoner).Phase, Is.EqualTo(SummonPhase.Attacking));
+            Assert.That(manager.GetComponentData<SummonState>(summoner).CooldownRemaining, Is.EqualTo(9.75f));
+            using var summons = manager.CreateEntityQuery(typeof(Summoned));
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+        }
+
         [Test]
         public void WavesSpawnAtFiveAndTwentyEvenWithFirstWaveAlive()
         {

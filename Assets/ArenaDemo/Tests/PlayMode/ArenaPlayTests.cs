@@ -4,6 +4,8 @@ using System.IO;
 using NUnit.Framework;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -73,6 +75,252 @@ namespace ArenaDemo.Tests
         void Capture(string name) => ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
 
 #if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator SummonerFinishesFirstCastAndMouseInterruptsSecond()
+        {
+            var arena = Object.FindAnyObjectByType<ArenaBootstrap>();
+            evidenceFile = "summoner-play-evidence.txt";
+            var config = arena.config;
+            var path = Path.Combine(Application.dataPath, "../Pcg/Examples/summon-interrupt-playtest.json");
+            var level = LevelJson.Parse(File.ReadAllText(path), config.levelId);
+            var content = ArenaContent.FromLevel(ArenaContent.LoadTables(), level, config.levelId, config.arenaSize * 0.5f);
+            Move(new Vector2(-20, -20));
+            arena.StartPreparedMatch(config, config.seed, content);
+
+            float deadline = Time.realtimeSinceStartup + 30;
+            while (arena.EnemyCount < 3 && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(arena.EnemyCount, Is.EqualTo(3));
+            Assert.That(arena.State.Spawned, Is.EqualTo(1));
+            Record(arena, "first cast summoned two");
+
+            using var query = arena.Manager.CreateEntityQuery(typeof(SummonState));
+            var caster = query.GetSingletonEntity();
+            while (arena.Manager.GetComponentData<SummonState>(caster).Phase != SummonPhase.Casting &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(arena.Manager.GetComponentData<SummonState>(caster).Phase, Is.EqualTo(SummonPhase.Casting));
+            // 等橙条填到可见长度，仍留足 0.3 秒给真实鼠标输入打断。
+            while (arena.Manager.GetComponentData<SummonState>(caster).CastElapsed < 0.45f &&
+                   arena.Manager.GetComponentData<SummonState>(caster).Phase == SummonPhase.Casting &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Capture("summoner-casting");
+
+            var pos = arena.Manager.GetComponentData<Unity.Transforms.LocalTransform>(caster).Position;
+            Move(arena.arenaCamera.WorldToScreenPoint(new Vector3(pos.x, 0, pos.z)));
+            while (arena.Manager.Exists(caster) && arena.Manager.GetComponentData<SummonState>(caster).Phase == SummonPhase.Casting &&
+                   Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(arena.Manager.Exists(caster), Is.True);
+            Assert.That(arena.Manager.GetComponentData<SummonState>(caster).Phase, Is.EqualTo(SummonPhase.Stunned));
+            Assert.That(arena.EnemyCount, Is.EqualTo(3));
+            Move(new Vector2(-20, -20));
+            Record(arena, "mouse interrupted second cast");
+            yield return null;
+            Capture("summoner-stunned");
+            yield return null;
+        }
+
+        // 前两个出生点在相对的场地边缘，给同帧开始读条的两只召唤师留出独立的覆盖空间。
+        const uint SummonTestSeed = 20260918;
+        static readonly Vector2 OffArena = new Vector2(-20, -20);
+
+        [UnityTest]
+        public IEnumerator TwoSummonersCastingTogetherOnlyCoveredOneIsInterrupted()
+        {
+            evidenceFile = "summoner-dual-play-evidence.txt";
+            var arena = Object.FindAnyObjectByType<ArenaBootstrap>();
+            StartSummonMatch(arena, @"{
+                ""schemaVersion"": 1, ""levelId"": 1,
+                ""waves"": [{ ""delaySeconds"": 2, ""groups"": [{ ""monsterId"": 1003, ""count"": 2 }] }]
+            }");
+            using var casters = arena.Manager.CreateEntityQuery(typeof(SummonState));
+            using var summons = arena.Manager.CreateEntityQuery(typeof(Summoned));
+            yield return WaitFor(() => casters.CalculateEntityCount() == 2, "both summoners to spawn");
+            Entity covered, free;
+            using (var entities = casters.ToEntityArray(Allocator.Temp))
+            {
+                covered = entities[0];
+                free = entities[1];
+            }
+
+            var manager = arena.Manager;
+            SummonState StateOf(Entity entity) => manager.GetComponentData<SummonState>(entity);
+            var skill = manager.GetComponentData<SummonSkillConfig>(free);
+            yield return WaitFor(() => StateOf(covered).Phase == SummonPhase.Casting &&
+                                       StateOf(free).Phase == SummonPhase.Casting, "both summoners to cast");
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+            var coveredAt = EnemyPosition(arena, covered);
+            var freeAt = EnemyPosition(arena, free);
+            float separation = math.distance(coveredAt, freeAt);
+            Assert.That(separation, Is.GreaterThan(2 * arena.Circle.Radius));
+            Record(arena, $"both casting, separation={separation:F2}");
+
+            AimAt(arena, covered);
+            yield return WaitFor(() =>
+            {
+                Assert.That(StateOf(free).Phase, Is.EqualTo(SummonPhase.Casting));
+                Assert.That(StateOf(free).CoveredElapsed, Is.Zero);
+                Assert.That(summons.CalculateEntityCount(), Is.Zero, "No batch before the covered cast is interrupted.");
+                return StateOf(covered).Phase == SummonPhase.Stunned;
+            }, "the covered summoner to be stunned");
+            Assert.That(arena.Circle.Contains(coveredAt), Is.True);
+            Assert.That(arena.Circle.Contains(freeAt), Is.False);
+            Assert.That(StateOf(covered).StunRemaining, Is.GreaterThan(0));
+            Assert.That(StateOf(covered).SpawnPending, Is.False);
+            Record(arena, "only covered summoner stunned, zero summons");
+            Move(OffArena);
+
+            yield return WaitFor(() => StateOf(free).Phase != SummonPhase.Casting, "the uncovered cast to finish");
+            Assert.That(StateOf(covered).Phase, Is.EqualTo(SummonPhase.Stunned));
+            Assert.That(StateOf(free).CooldownRemaining, Is.EqualTo(skill.Cooldown).Within(0.001f));
+            Assert.That(summons.CalculateEntityCount(), Is.EqualTo(skill.SummonCount));
+            double observeThrough = arena.State.Elapsed + 0.5;
+            yield return WaitFor(() =>
+            {
+                Assert.That(summons.CalculateEntityCount(), Is.EqualTo(skill.SummonCount));
+                Assert.That(arena.State.Spawned, Is.EqualTo(2));
+                Assert.That(arena.EnemyCount, Is.EqualTo(2 + skill.SummonCount));
+                using var entities = summons.ToEntityArray(Allocator.Temp);
+                foreach (var entity in entities)
+                {
+                    Assert.That(manager.GetComponentData<EnemyType>(entity).Id, Is.EqualTo(skill.SummonedMonsterId));
+                    Assert.That(math.distance(EnemyPosition(arena, entity), freeAt), Is.LessThan(arena.Circle.Radius));
+                }
+                return arena.State.Elapsed >= observeThrough;
+            }, "the completed cast to emit exactly one batch");
+            Record(arena, $"uncovered summoner completed one batch of {skill.SummonCount}");
+        }
+
+        [UnityTest]
+        public IEnumerator MixedWavesCountOnlyPlannedSpawnsAndSummonsDelayVictory()
+        {
+            evidenceFile = "summoner-mixed-play-evidence.txt";
+            var arena = Object.FindAnyObjectByType<ArenaBootstrap>();
+            var path = Path.Combine(Application.dataPath, "../Pcg/Examples/summon-mixed-wave-playtest.json");
+            StartSummonMatch(arena, File.ReadAllText(path));
+            using var casters = arena.Manager.CreateEntityQuery(typeof(SummonState));
+            using var summons = arena.Manager.CreateEntityQuery(typeof(Summoned));
+
+            yield return WaitFor(() => arena.State.NextWave == 1, "the mixed wave to spawn");
+            Assert.That(arena.State.Spawned, Is.EqualTo(2));
+            Assert.That(arena.EnemyCount, Is.EqualTo(2));
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+            var caster = casters.GetSingletonEntity();
+            var skill = arena.Manager.GetComponentData<SummonSkillConfig>(caster);
+            Record(arena, "mixed wave spawned before the first cast");
+            yield return WaitFor(() => summons.CalculateEntityCount() == skill.SummonCount, "the first batch to spawn");
+            Assert.That(arena.State.NextWave, Is.EqualTo(1));
+            Assert.That(arena.State.Spawned, Is.EqualTo(2));
+            Assert.That(arena.EnemyCount, Is.EqualTo(2 + skill.SummonCount));
+            Record(arena, "summons increased live count only");
+
+            yield return WaitFor(() => arena.State.NextWave == 2, "the second planned wave to spawn");
+            Assert.That(arena.State.Spawned, Is.EqualTo(3));
+            Assert.That(arena.EnemyCount, Is.EqualTo(3 + skill.SummonCount));
+            var planned = new List<Entity> { caster };
+            using (var entities = arena.Enemies.ToEntityArray(Allocator.Temp))
+            {
+                foreach (var entity in entities)
+                {
+                    if (entity == caster || arena.Manager.HasComponent<Summoned>(entity)) continue;
+                    Assert.That(arena.Manager.GetComponentData<EnemyType>(entity).Id, Is.EqualTo(1001));
+                    planned.Add(entity);
+                }
+            }
+            Assert.That(planned.Count, Is.EqualTo(3));
+            Record(arena, "second planned wave with summons still alive");
+
+            // 优先杀召唤师，赶在它的第二次读条前结束；随后逐只清掉计划刷出的普通怪。
+            foreach (var entity in planned)
+                yield return KillWithMouse(arena, entity);
+            Move(OffArena);
+            Assert.That(arena.State.Killed, Is.EqualTo(3));
+            Assert.That(arena.EnemyCount, Is.EqualTo(skill.SummonCount));
+            Assert.That(summons.CalculateEntityCount(), Is.EqualTo(skill.SummonCount));
+            Assert.That(arena.State.Phase, Is.EqualTo(MatchPhase.Playing));
+            Record(arena, "all planned enemies dead, summons keep match playing");
+
+            float baseBefore = arena.BaseHealth.Current;
+            yield return WaitFor(() => arena.BaseHealth.Current < baseBefore, "a surviving summon to damage the base");
+            Assert.That(arena.State.Phase, Is.EqualTo(MatchPhase.Playing));
+            Record(arena, "summons damaged base after all planned enemies died");
+
+            Entity[] remaining;
+            using (var entities = summons.ToEntityArray(Allocator.Temp))
+                remaining = entities.ToArray();
+            foreach (var entity in remaining)
+                yield return KillWithMouse(arena, entity);
+            Assert.That(arena.State.Phase, Is.EqualTo(MatchPhase.Won));
+            Assert.That(arena.State.Spawned, Is.EqualTo(3));
+            Assert.That(arena.State.Killed, Is.EqualTo(3 + skill.SummonCount));
+            Assert.That(arena.EnemyCount, Is.Zero);
+            Record(arena, "victory after the last summon died");
+
+            var oldMatch = arena.Match;
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.R));
+            Move(OffArena);
+            yield return WaitFor(() => arena.Match != oldMatch, "R to restart the prepared match");
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            Assert.That(arena.Manager.Exists(oldMatch), Is.False);
+            Assert.That(arena.State.Phase, Is.EqualTo(MatchPhase.Playing));
+            Assert.That(arena.State.Seed, Is.EqualTo(SummonTestSeed));
+            Assert.That(arena.State.TotalEnemies, Is.EqualTo(3));
+            Assert.That(arena.State.TotalWaves, Is.EqualTo(2));
+            Assert.That(arena.State.NextWave, Is.Zero);
+            Assert.That(arena.State.Spawned, Is.Zero);
+            Assert.That(arena.State.Killed, Is.Zero);
+            Assert.That(arena.EnemyCount, Is.Zero);
+            Assert.That(casters.CalculateEntityCount(), Is.Zero);
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+            Assert.That(arena.BaseHealth.Current, Is.EqualTo(arena.config.baseHealth));
+            Assert.That(arena.GetComponent<ArenaView>().VisibleEnemies, Is.Zero);
+            Record(arena, "R restarted with clean counts, health and view");
+            yield return WaitFor(() => arena.State.NextWave == 1, "the mixed wave to spawn again after restart");
+            Assert.That(arena.State.Spawned, Is.EqualTo(2));
+            Assert.That(arena.EnemyCount, Is.EqualTo(2));
+            Assert.That(casters.CalculateEntityCount(), Is.EqualTo(1));
+            Assert.That(summons.CalculateEntityCount(), Is.Zero);
+        }
+
+        void StartSummonMatch(ArenaBootstrap arena, string json)
+        {
+            var config = arena.config;
+            var level = LevelJson.Parse(json, config.levelId);
+            var content = ArenaContent.FromLevel(ArenaContent.LoadTables(), level, config.levelId, config.arenaSize * 0.5f);
+            Move(OffArena);
+            arena.StartPreparedMatch(config, SummonTestSeed, content);
+        }
+
+        static float2 EnemyPosition(ArenaBootstrap arena, Entity enemy) =>
+            arena.Manager.GetComponentData<LocalTransform>(enemy).Position.xz;
+
+        void AimAt(ArenaBootstrap arena, Entity enemy)
+        {
+            var position = EnemyPosition(arena, enemy);
+            Move(arena.arenaCamera.WorldToScreenPoint(new Vector3(position.x, 0, position.y)));
+        }
+
+        IEnumerator KillWithMouse(ArenaBootstrap arena, Entity enemy) =>
+            WaitFor(() =>
+            {
+                if (!arena.Manager.Exists(enemy)) return true;
+                AimAt(arena, enemy);
+                return false;
+            }, $"player circle to kill {enemy}");
+
+        static IEnumerator WaitFor(System.Func<bool> ready, string description)
+        {
+            float deadline = Time.realtimeSinceStartup + 20;
+            while (!ready())
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(deadline), description);
+                yield return null;
+            }
+        }
+
         // 固定样本回归，覆盖三波归档与重开。要换候选和种子，请从顶部 Arena Demo > PCG
         // 打开「验证候选波次」或「观察候选整局」，两个入口都在 CandidateWaveWindow。
         [UnityTest]

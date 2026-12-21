@@ -18,5 +18,15 @@
     "attack_range": 2.2,
     "color": "#70C9FF",
     "visual_scale": 0.8
+  },
+  {
+    "id": 1003,
+    "name": "召唤师",
+    "max_health": 12,
+    "speed": 1,
+    "damage_per_second": 3,
+    "attack_range": 2.2,
+    "color": "#800080",
+    "visual_scale": 1.2
   }
 ]

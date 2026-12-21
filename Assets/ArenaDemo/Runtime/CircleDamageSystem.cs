@@ -30,8 +30,7 @@ namespace ArenaDemo
             var deltaTime = SystemAPI.Time.DeltaTime;
             foreach (var (transform, health) in SystemAPI.Query<RefRO<LocalTransform>, RefRW<Health>>().WithAll<Enemy>())
             {
-                float distancesq = math.distancesq(transform.ValueRO.Position.xz, circle.Center);
-                if (distancesq <= circle.Radius * circle.Radius)
+                if (circle.Contains(transform.ValueRO.Position.xz))
                 {
                     health.ValueRW.Current = math.max(0f, health.ValueRW.Current - circle.DamagePerSecond * deltaTime);
                 }

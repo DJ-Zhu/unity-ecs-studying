@@ -50,14 +50,14 @@ namespace ArenaDemo
 
             Panel(new Rect(1538, 44, 352, 392));
             GUI.Label(new Rect(1562, 65, 310, 50), "移动鼠标即可攻击", title);
-            GUI.Label(new Rect(1562, 132, 300, 220),
-                $"圆圈半径 {arena.config.circleRadius:0.#} 米\n每秒伤害 {arena.config.circleDamagePerSecond:0.#}\n\n怪物中心进入圆内就受伤。\n守住中央基地，清空两波。\n\n鼠标移出场地时停止攻击。", body);
+            GUI.Label(new Rect(1562, 132, 300, 244),
+                $"圆圈半径 {arena.config.circleRadius:0.#} 米\n每秒伤害 {arena.config.circleDamagePerSecond:0.#}\n\n怪物中心进入圆内就受伤。\n守住基地，消灭所有敌人。\n\n鼠标移出场地时停止攻击。", body);
             GUI.Label(new Rect(1562, 382, 300, 40), "无需点击 · R 键重新开始", body);
             Panel(new Rect(1538, 465, 352, 212));
             string status = state.Phase == MatchPhase.Won ? "胜利" : state.Phase == MatchPhase.Lost ? "失败" : "守卫中";
             GUI.Label(new Rect(1562, 480, 300, 70), status, big);
-            GUI.Label(new Rect(1562, 558, 300, 90), state.Phase == MatchPhase.Won ? "两波敌人已全部消灭。" :
-                state.Phase == MatchPhase.Lost ? "基地已被摧毁，再试一次。" : "第二波会按时到来。\n留意基地周围的敌人。", body);
+            GUI.Label(new Rect(1562, 558, 300, 90), state.Phase == MatchPhase.Won ? "敌人已全部消灭。" :
+                state.Phase == MatchPhase.Lost ? "基地已被摧毁，再试一次。" : "留意基地周围的敌人。", body);
             if (GUI.Button(new Rect(1538, 715, 352, 65), "重新开始  [R]", button)) arena.RestartMatch();
             GUI.Label(new Rect(1542, 810, 348, 80), $"种子 {arena.config.seed}\n重开会复现相同出生位置", body);
             GUI.color = oldColor;

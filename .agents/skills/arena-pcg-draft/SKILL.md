@@ -108,7 +108,7 @@ $prepareRequest = @{
 
 用户要求实机核对时，读取所选候选的完整原始文本，保留静态校验的来源，选定正整数种子并记录。用编辑模式下的 `pcg_start_wave_check` 传入两个参数 `candidateJson`（文本）和 `seed`（1 至 4294967295）。保存返回的 `runId`。手动入口为 **Arena Demo > PCG > 验证候选波次**，同样选择文件和种子。
 
-用 `pcg_get_wave_check(runId)` 读取进展，遇到播放模式切换时等编辑器重新连接。只在 `running` 时继续等候。终态按实际报告交付，附候选指纹、种子、逐波时间与类型数、报告路径。归档位于 `Pcg/PlayRuns/<runId>/`。
+用 `pcg_get_wave_check(runId)` 读取进展，遇到播放模式切换时等编辑器重新连接。只在 `running` 时继续等候。终态按实际报告交付，附候选指纹、种子、逐波时间与类型数、报告路径。逐波时间和数量只核对关卡安排的出生。整局报告中 spawned 统计计划波次已生成数，killed 和 remaining 包含技能召唤的敌人。归档位于 `Pcg/PlayRuns/<runId>/`。
 
 - `passed` 表示各波实际出生和候选相符。`mismatch` 表示有实测差异，保留复现材料供排查。
 - `incomplete` 表示尚有波次未验证时对局已结束。`observed=false` 的行没有实测结论。

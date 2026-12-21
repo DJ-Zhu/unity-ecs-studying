@@ -1,6 +1,6 @@
 # 圆域 · 守卫基地
 
-一个延续现有六个 ECS 系统的小型学习试玩。Unity 6000.6.1f1 / Entities 6.6.0。
+Unity ECS 小型学习试玩，使用 Unity 6000.6.1f1 和 Entities 6.6.0。
 
 ## 打开与操作
 
@@ -16,6 +16,12 @@
 第一波等待 5 秒生成 10 只，第二波在上一波计划时间之后 15 秒生成 40 只。按对局游戏时间计算，第二波不等待第一波清空。
 
 怪物属性在项目根目录 `DataTables/Data/Monsters.xlsx` 维护，保存后运行 `DataTables/Generate.cmd`。关卡波次直接编辑 `Resources/ArenaLevels/level_1.json`：第一波 8 普通 + 2 快速，第二波 30 普通 + 10 快速；数组顺序就是生成顺序。`DefaultLevel.asset.levelId` 选择对应的 `level_{id}.json`。Luban 定义表现在仅维护怪物。字段、加载校验和新增关卡说明见 [导表与 JSON 说明](../../DataTables/README.md) 及 [怪物配置与 ECS 数据流](Docs/怪物配置与ECS数据流.md)。
+
+## 召唤师行为树试玩
+
+打开 **Arena Demo > PCG > 试玩候选关卡**，选择 [一波一只召唤师的手写样本](../../Pcg/Examples/summon-interrupt-playtest.json)。开局第 2 秒出现一只紫色召唤师。先把圆圈移开，看橙色读条走满，两侧会各出现一只普通怪。按 R 重开，等橙条出现后覆盖召唤师约 0.3 秒，看到蓝色眩晕标记就移开圆圈，可以看到它原地停留 4 秒。
+
+读驱动逻辑时，从 `BehaviorTreeSystem.OnCreate` 看四个节点的优先级，再看 `OnUpdate` 如何把每只实体自己的 `SummonState` 传给根节点。跟进 `PrioritySelector.Tick` 可以看到每帧何时尝试下一分支、何时停止。施法完成后，`SummonSpawnSystem` 在死亡清理后消费存活施法者的召唤请求。灰盒调参入口在 `SummonComponents.cs` 的 `SummonSkillConfig.Graybox`。
 
 ## 从哪里开始学
 
@@ -75,8 +81,8 @@ AI 可以用 `pcg_start_wave_check(candidateJson, seed)` 开始，等 Unity 切�
 读报告时可以依次回答三个问题。
 
 1. `status` 说明工具进行到了哪里。整局取得胜负时为 `completed`。
-2. `waveStatus` 说明刷怪核对到了哪里。最后一波按配置出现时即可为 `passed`，此时对局可能还在进行。如果基地在后续波次出现前失守，剩余波次缺少实测，值为 `incomplete`。
-3. `match.observed` 为真时，`match.outcome` 是该次实际胜负。`baseHealth` / `baseMaxHealth` 是终局基地血量，`elapsedSeconds` 是对局秒数。`spawned`、`killed`、`remaining` 分别是累计出生、累计击杀、终局场上存活数。当前策略 `center-hold-v1` 全程把攻击圆放在基地中央。对比结果时还可以查看同目录 `request.json` 中的种子、Unity 版本、玩法程序集标识和怪物表指纹。
+2. `waveStatus` 跟踪关卡配置中各波敌人的生成。技能召唤的敌人不参与逐波核对。最后一波按配置出现时即可为 `passed`，此时对局可能还在进行。如果基地在后续波次出现前失守，剩余波次缺少实测，值为 `incomplete`。
+3. `match.observed` 为真时，`match.outcome` 是该次实际胜负。`baseHealth` / `baseMaxHealth` 是终局基地血量，`elapsedSeconds` 是对局秒数。`spawned` 累计已生成的波次敌人。`killed` 和 `remaining` 分别统计累计击杀和终局存活的敌人，均包含技能召唤产生的敌人。当前策略 `center-hold-v1` 全程把攻击圆放在基地中央。对比结果时还可以查看同目录 `request.json` 中的种子、Unity 版本、玩法程序集标识和怪物表指纹。
 
 **连着读两步代码时**，先在 [CandidateWaveWindow.cs](Editor/Pcg/CandidateWaveWindow.cs) 找两个 `MenuItem` 和 `StartRun()`，看同一个窗口如何把所选文件和种子传到不同入口。再到 [CandidateWaveRun.cs](Editor/Pcg/CandidateWaveRun.cs) 找 `OnWaveSpawned`，沿 `Observe()` 去看[预期和实测如何对照](Editor/Pcg/CandidateWaveVerifier.cs)，最后回到 `CandidateWaveRun.Update()` 和 `CompleteMatch()` 看谁决定结束观察。Test Runner 里的 `ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart` 写死三波归档样本，方便发现今后改坏了原有行为。日常换候选从顶部主菜单进入。
 

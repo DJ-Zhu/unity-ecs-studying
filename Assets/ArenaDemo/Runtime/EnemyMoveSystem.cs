@@ -1,4 +1,3 @@
-using Codice.CM.Common;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -27,9 +26,13 @@ namespace ArenaDemo
                 }
             } */
 
-            foreach (var (transform, stats) in SystemAPI.Query<RefRW<LocalTransform>, RefRO<EnemyStats>>().WithAll<Enemy>())
+            var summoners = SystemAPI.GetComponentLookup<SummonState>(true);
+            foreach (var (transform, stats, entity) in SystemAPI.Query<RefRW<LocalTransform>, RefRO<EnemyStats>>().WithAll<Enemy>().WithEntityAccess())
             {
-                var position = transform.ValueRW.Position;
+                if (summoners.TryGetComponent(entity, out var state) && state.Phase != SummonPhase.Moving)
+                    continue;
+
+                var position = transform.ValueRO.Position;
                 float2 result = CalculateNextPosition(
                     position.xz,
                     float2.zero,

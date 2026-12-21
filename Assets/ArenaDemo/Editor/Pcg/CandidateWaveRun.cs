@@ -225,7 +225,11 @@ namespace ArenaDemo.Editor.Pcg
                     Finish("mismatch", "实际对局种子与请求不符。", true);
                     return;
                 }
-                using var query = manager.CreateEntityQuery(typeof(Enemy), typeof(EnemyType));
+                using var query = manager.CreateEntityQuery(new EntityQueryDesc
+                {
+                    All = new[] { ComponentType.ReadOnly<Enemy>(), ComponentType.ReadOnly<EnemyType>() },
+                    None = new[] { ComponentType.ReadOnly<Summoned>() }
+                });
                 using var entities = query.ToEntityArray(Allocator.Temp);
                 var types = new List<int>();
                 foreach (var entity in entities)

@@ -13,9 +13,14 @@ namespace ArenaDemo
         {
             if (SystemAPI.GetSingleton<GameState>().Phase != MatchPhase.Playing) return;
             float totalDamage = 0;
-            foreach (var (transform, stats) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<EnemyStats>>().WithAll<Enemy>())
-                if (math.lengthsq(transform.ValueRO.Position.xz) <= math.square(stats.ValueRO.AttackRange + 0.001f))
+            var summoners = SystemAPI.GetComponentLookup<SummonState>(true);
+            foreach (var (transform, stats, entity) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<EnemyStats>>().WithAll<Enemy>().WithEntityAccess())
+            {
+                if (summoners.TryGetComponent(entity, out var state) && state.Phase != SummonPhase.Attacking)
+                    continue;
+                if (stats.ValueRO.IsInBaseAttackRange(transform.ValueRO.Position.xz))
                     totalDamage += stats.ValueRO.DamagePerSecond * SystemAPI.Time.DeltaTime;
+            }
             var home = SystemAPI.GetSingletonEntity<PlayerBase>();
             var health = EntityManager.GetComponentData<Health>(home);
             health.Current = math.max(0, health.Current - totalDamage);

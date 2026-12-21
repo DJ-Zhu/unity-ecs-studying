@@ -1,6 +1,5 @@
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Transforms;
 
 namespace ArenaDemo
 {
@@ -36,7 +35,13 @@ namespace ArenaDemo
                     for (int i = 0; i < spawn.Count; i++)
                     {
                         float2 point = ArenaSimulation.SampleEdge(ref random, rules.HalfSize);
-                        CreateEnemyEntity(point, definition);
+                        var enemy = ArenaSimulation.CreateEnemyEntity(EntityManager, point, definition);
+                        if (definition.Id == SummonSkillConfig.SummonerId)
+                        {
+                            var config = SummonSkillConfig.Graybox;
+                            EntityManager.AddComponentData(enemy, config);
+                            EntityManager.AddComponentData(enemy, new SummonState { CooldownRemaining = config.FirstCastDelay });
+                        }
                     }
                 }
 #if UNITY_EDITOR
@@ -49,17 +54,6 @@ namespace ArenaDemo
             }
             game.RandomState = random.state;
             EntityManager.SetComponentData(match, game);
-        }
-
-        private Entity CreateEnemyEntity(float2 point, EnemyDefinition definition)
-        {
-            var enemy = EntityManager.CreateEntity(typeof(Enemy), typeof(EnemyType), typeof(EnemyAppearance), typeof(EnemyStats), typeof(ArenaOwned), typeof(Health), typeof(LocalTransform));
-            EntityManager.SetComponentData(enemy, LocalTransform.FromPosition(new float3(point.x, 0.6f * definition.Appearance.Scale, point.y)));
-            EntityManager.SetComponentData(enemy, new Health { Current = definition.MaxHealth, Maximum = definition.MaxHealth });
-            EntityManager.SetComponentData(enemy, definition.Stats);
-            EntityManager.SetComponentData(enemy, new EnemyType { Id = definition.Id });
-            EntityManager.SetComponentData(enemy, definition.Appearance);
-            return enemy;
         }
     }
 }

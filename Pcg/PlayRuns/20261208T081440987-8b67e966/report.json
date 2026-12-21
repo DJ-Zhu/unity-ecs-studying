@@ -1,0 +1,66 @@
+{
+    "runId": "20261208T081440987-8b67e966",
+    "status": "passed",
+    "message": "所有波次的实体类型、数量和生成时间均相符。",
+    "candidateHash": "3e9e7f01ea7521d9d6b6adce3e622f1bbd3a8b3605417c45f5e6da2526af2479",
+    "runMode": "waveCheck",
+    "strategyId": "center-hold-v1",
+    "waveStatus": "passed",
+    "seed": 20260918,
+    "waves": [
+        {
+            "waveIndex": 0,
+            "plannedTime": 2.0,
+            "actualTime": 2.007914387155324,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 1
+                },
+                {
+                    "monsterId": 1003,
+                    "count": 1
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 1
+                },
+                {
+                    "monsterId": 1003,
+                    "count": 1
+                }
+            ]
+        },
+        {
+            "waveIndex": 1,
+            "plannedTime": 8.0,
+            "actualTime": 8.000336490571499,
+            "observed": true,
+            "expected": [
+                {
+                    "monsterId": 1001,
+                    "count": 1
+                }
+            ],
+            "actual": [
+                {
+                    "monsterId": 1001,
+                    "count": 1
+                }
+            ]
+        }
+    ],
+    "match": {
+        "observed": false,
+        "outcome": "",
+        "baseHealth": 0.0,
+        "baseMaxHealth": 0.0,
+        "elapsedSeconds": 0.0,
+        "spawned": 0,
+        "killed": 0,
+        "remaining": 0
+    }
+}
