@@ -30,7 +30,7 @@ namespace ArenaDemo.Editor.Pcg
             EditorApplication.quitting += ClearSession;
         }
 
-        [MenuItem("Arena Demo/PCG/试玩候选关卡")]
+        [MenuItem("Arena Demo/PCG/手动试玩候选关卡", false, 102)]
         public static void Open()
         {
             string path = EditorUtility.OpenFilePanel(
@@ -51,7 +51,7 @@ namespace ArenaDemo.Editor.Pcg
             }
         }
 
-        [MenuItem("Arena Demo/PCG/试玩候选关卡", true)]
+        [MenuItem("Arena Demo/PCG/手动试玩候选关卡", true, 102)]
         static bool CanOpen() => !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling;
 
         // 菜单和编辑器验收共用此入口，候选通过运行时兼容性检查后才进入 Play Mode。
@@ -106,7 +106,7 @@ namespace ArenaDemo.Editor.Pcg
             ClearSession();
             SessionState.SetString(PreviousSceneKey, AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
             SessionState.SetString(JsonKey, json);
-            SessionState.SetString(PathKey, path);
+            SessionState.SetString(PathKey, string.IsNullOrWhiteSpace(path) ? "候选快照" : path);
             SessionState.SetBool(OwnedKey, true);
             SessionState.SetString(OwnerKey, owner);
             SessionState.SetString(SeedKey, seed.HasValue ? seed.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "");
@@ -163,7 +163,7 @@ namespace ArenaDemo.Editor.Pcg
             try
             {
                 var content = BuildContent(json, bootstrap.config);
-                Debug.Log("正在试玩候选关卡：" + path + "（本次运行使用文件快照）");
+                Debug.Log("正在试玩候选关卡，候选来源：" + path + "（本次运行使用已验证的 JSON 快照）");
                 return content;
             }
             catch

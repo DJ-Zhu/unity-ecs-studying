@@ -2,9 +2,9 @@
 
 这些文件是开发输入，不是正式 Resources，也不会自动替换试玩关卡。示例基于默认关卡 ID 1、目录怪物 1001。若当前配置变化，应重新获取上下文并调整 Intent/候选。
 
-1. Unity 菜单 `Arena Demo/PCG/校验候选关卡`，点击“获取当前上下文（保留已有 Intent）”。这一步取得当前真实快照，不手写 contentHash；空白 Intent 会填入当前 v2 模板。
-2. 读取 `intent.json` 与 `candidate-bad.json`。点击“校验并保存快照”，预期 rejected，第二波 `/waves/1/groups` 的 `WAVE_TOTAL_OUT_OF_RANGE`：actual=45，expected={min:20,max:40}。
-3. 读取 `candidate-good.json` 再校验，预期 passed。两次调用生成不同 validationId 和两个独立快照目录。
+1. 打开 Unity 菜单 `Arena Demo/PCG/关卡生成与静态校验`，确认步骤①已自动获取上下文并显示摘要。空白 Intent 会填入 v2 模板。环境变化时点击「重新获取上下文」，由工具生成 contentHash。
+2. 在步骤②导入 `intent.json`，在步骤③导入 `candidate-bad.json`。点击“校验并保存快照”，预期 rejected，第二波 `/waves/1/groups` 的 `WAVE_TOTAL_OUT_OF_RANGE`：actual=45，expected={min:20,max:40}。
+3. 在步骤③导入 `candidate-good.json` 再校验，预期 passed。两次调用生成不同 validationId 和两个独立快照目录。
 
 旧版 `intent.json` 保留四字段兼容性示例：`schemaVersion:1`，`levelId` 等于上下文参考 ID，`waveCount:0` 或 2～5，`allowedMonsterIds` 为上下文 ID 子集。0 表示在 2～5 波中选择；空数组允许全部目录怪物。允许使用不表示必须出现。
 
@@ -14,7 +14,7 @@
 
 Pipeline 入口为 `pcg_validate_candidate`，共享 request 对象包含 `candidateJson`、`intentJson`、`contextJson` 三份原始文本。返回的是报告对象，actual/expected 保留数字、数组和对象类型；不是中文错误文本或双重编码 JSON 字符串。获取上下文使用 `pcg_get_generation_context`。
 
-每次菜单/命令校验保存 `Pcg/ValidationRuns/<validationId>/candidate.json`、`intent.json`、`context.json`、`report.json`。目录名由程序生成，与 levelId 无关；不覆盖旧记录。纯方法 `CandidateValidationService.Validate` 不写文件，`Execute` 才保存快照。输入更改后窗口清除旧报告。
+每次菜单/命令校验保存 `Pcg/ValidationRuns/<validationId>/candidate.json`、`intent.json`、`context.json`、`report.json`。目录名由程序生成，与 levelId 无关；不覆盖旧记录。纯方法 `CandidateValidationService.Validate` 不写文件，`Execute` 才保存快照。关联输入更改后窗口清除旧报告。静态通过且指纹匹配时，工作台在实机前复检输入；可将快照及种子送入自动观察窗口（手动确认开始），也可手动进局试玩。
 
 报告 `scope=static`。passed 仅表示当前输入通过静态契约、运行时可转换性和生成规则检查，不表示已完成实机玩法/性能/难度测试。rejected 属于候选问题，blocked 属于 Intent/上下文问题（包括过期），error 属于当前目录、工具或保存故障。completedStages 只记录实际完成的阶段，不将跳过的阶段宣称通过。
 
@@ -22,4 +22,4 @@ Pipeline 入口为 `pcg_validate_candidate`，共享 request 对象包含 `candi
 
 `pcg_prepare_generation` 接收 userRequest、intentJson、contextJson，先返回 scope=inputs 的输入报告，通过后才输出 ready 和生成提示。模型由当前 AI 会话承担，菜单可复制任务；该命令本身不调用模型。它与候选校验的 scope=static 必须区分。
 
-本轮不接入模型 API、自动修复、通用 JSON Schema 引擎或候选实机难度评分。正式资源和 ECS 生命周期不由此工具修改。
+候选生成与返修通过外部 AI 协作，C# 负责校验和有限修复记录。通用 JSON Schema 引擎与自动难度评分仍未实现。正式资源和 ECS 生命周期不由此工具修改。

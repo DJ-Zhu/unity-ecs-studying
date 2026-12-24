@@ -1,17 +1,17 @@
 # PCG 候选静态校验
 
-菜单入口：**Arena Demo > PCG > 校验候选关卡**，不需要进入 Play Mode。菜单与 Pipeline 的 `pcg_validate_candidate` 共用 `CandidateValidationRequest` 和 C# 命令入口，输入三份原始 JSON，保存独立快照及结构化报告。完整字段约定见 [示例与契约](../../../Pcg/Examples/README.md)。
+菜单入口：**Arena Demo > PCG > 关卡生成与静态校验**，不需要进入 Play Mode。菜单与 Pipeline 的 `pcg_validate_candidate` 共用 `CandidateValidationRequest` 和 C# 命令入口，输入三份原始 JSON，保存独立快照及结构化报告。完整字段约定见 [示例与契约](../../../Pcg/Examples/README.md)。
 
-2026-11-01 已增加 Intent v2 和“准备配置初稿”入口，详见 [Intent 到配置初稿](Intent到配置初稿.md)。下文 v1 示例仍可读取，历史验收数字保留；当前模板默认 v2，validatorVersion 为 pcg-static-2。准备生成只检查输入（scope=inputs），后续候选检查才是 scope=static。
+2026-11-01 已增加 Intent v2 和生成任务入口（现集成于工作台步骤②），详见 [Intent 到配置初稿](Intent到配置初稿.md)。下文 v1 示例仍可读取，历史验收数字保留；当前模板默认 v2，validatorVersion 为 pcg-static-2。准备生成只检查输入（scope=inputs），后续候选检查才是 scope=static。
 
 ## 先操作一遍
 
-1. 点击“获取当前上下文（保留已有 Intent）”，工具读取实际导出的怪物数据和参考基础配置，填入“生成上下文 JSON”。只有 Intent 为空时才填模板，已有需求不会被覆盖。按钮下方显示成功提示和怪物种类数；重复获取相同内容会明确提示“内容与上次相同”。候选关卡需要另行读取或粘贴。
-2. 在候选区域“读取 JSON 文件”，选择项目根目录 `Pcg/Examples/candidate-bad.json`，点击“校验并保存快照”。报告应为 `rejected`，第二波合计 45 只，允许范围是 20～40。
+1. 开窗确认步骤①自动获取的上下文摘要。工具读取实际导出的怪物数据和参考基础配置，Intent 为空时才填模板。展开「上下文参数与原始 JSON」可查看原文或调参。参数变化或获取失败时清空 Context 和旧报告，保留已有 Intent。调参后点击「重新获取上下文」。
+2. 在步骤③点击“导入 JSON”，选择项目根目录 `Pcg/Examples/candidate-bad.json`，点击“校验并保存快照”。报告应为 `rejected`，第二波合计 45 只，允许范围是 20～40。
 3. 换成 `Pcg/Examples/candidate-good.json` 再校验：第二波改为 40 只，结果为 `passed`。这两份示例都只用普通怪，便于观察数量约束。
-4. 每次校验在 `Pcg/ValidationRuns/<validationId>/` 保存 candidate、intent、context、report 四个 JSON。修改输入会清空窗口旧报告，但不会删除历史记录。读取失败也会清除旧结果并显示原因。
+4. 每次校验在 `Pcg/ValidationRuns/<validationId>/` 保存 candidate、intent、context、report 四个 JSON。修改关联输入会清空窗口旧报告，历史记录仍可查看。报告展示状态条及 code、stage、path、message、actual、expected，原始报告 JSON 默认折叠。
 
-这些候选不会覆盖正式 `Resources/ArenaLevels/level_1.json`。窗口 JSON 区域可以滚动、编辑，报告可复制。
+候选可另存为独立 JSON。静态报告 scope=static、status=passed 且指纹匹配时，可点击“送入自动运行观察”或“手动进局试玩”，入口会先调用 ValidateInputs 复检当前 Context/Intent。实机使用 ArenaDemo 场景绑定配置；自动观察仅预填快照和种子，须手动开始。候选被拒绝时进入步骤④有限修复。点击「退出当前返修」后保留输入、清空旧报告，需在步骤③重新静态校验才能使用实机入口。
 
 ## Intent 是单独的一份要求
 
@@ -65,6 +65,8 @@ Context 表示本次能用哪些数据、当前规则是什么；Intent 表示�
 
 这里验证了静态工具和现有默认试玩回归；尚未把任意候选自动送入实机评估，也没有接入模型生成、自动修复调度或难度评分。不能把 `passed` 当成“这个候选已经试玩且好玩”。
 
-## 按钮反馈修正（2026-11-01）
+## 历史版本验收：按钮反馈修正（2026-11-01）
+
+现行工作台获取失败时清空 Context 和报告，保留已有 Intent。下述清除 Intent 的行为仅属于历史版本。
 
 重复获取相同资料时，原窗口文本不变且没有成功反馈，容易让人以为未响应。本次补充按钮用途说明、就地成功提示及短暂通知；错误也在按钮下方显示，获取失败会清除旧 Context/Intent，保留候选文本。通过真实窗口事件检查首次获取、重复获取、非法路径、路径恢复，共 13 项断言通过；编译成功。证据位于 `Logs/PcgButtonFix/`。本次只调整编辑器交互，未重跑 PlayMode。

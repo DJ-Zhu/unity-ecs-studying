@@ -96,11 +96,11 @@ flowchart TD
    - 打开场景 `Assets/ArenaDemo/Scenes/ArenaDemo.unity`（或顶部菜单 **Arena Demo > Open Playable Scene**），Game 视图切至 `1920x1080` 后点击 **Play**。
    - 移动鼠标即可控制绿色持续伤害圈（无需按键），按 **`R`** 或点击右侧按钮按原种子重开。
 3. **体验召唤师读条与打断反制**：
-   - 顶部菜单打开 **Arena Demo > PCG > 试玩候选关卡**，选择 `Pcg/Examples/summon-interrupt-playtest.json`。
+   - 顶部菜单打开 **Arena Demo > PCG > 手动试玩候选关卡**，选择 `Pcg/Examples/summon-interrupt-playtest.json`。
    - **观察召唤**：开局第 `2s` 刷出紫色召唤师，将圆圈移开等待橙色读条走满，其两侧会召出 2 只普通怪。
    - **观察打断**：按 `R` 重开，待橙色读条出现后将伤害圈覆盖在召唤师身上约 `0.3s`，读条即被打断并转为蓝色眩晕状态原地停滞 `4s`。
 4. **使用 PCG 校验与整局观察工具**：
-   - 顶部菜单 **Arena Demo > PCG** 下提供 **查看生成上下文 / 准备配置初稿 / 校验候选关卡 / 有限修复 / 验证候选波次 / 观察候选整局** 全套编辑器窗口（与 MCP 命令共用底层 C# 服务）。
+   - 顶部菜单 **Arena Demo > PCG** 下有三个入口：**关卡生成与静态校验**（开窗自动获取 Context，可按需重新获取 → Intent 与生成 Prompt → 候选静态校验 → 步骤④有限修复，最多两轮，可退出关联）、**候选自动运行观察**（仅核对刷怪波次或跑完整局观察胜负）、**手动试玩候选关卡**（选择本地 JSON 直接试玩）。工作台静态通过并复检输入后可传递候选快照；自动观察预填种子，需手动点击开始。菜单与 MCP 命令共用底层 C# 服务。
 5. **运行自动化测试**：
    - 打开 **Window > General > Test Runner**，可分别运行 `EditMode`（ECS 确定性规则、怪物导表、Intent 边界与有界修复状态机）与 `PlayMode`（真实场景胜负、重开清理与归档候选刷怪核对）测试集。
 

@@ -19,19 +19,19 @@ Unity ECS 小型学习试玩，使用 Unity 6000.6.1f1 和 Entities 6.6.0。
 
 ## 召唤师行为树试玩
 
-打开 **Arena Demo > PCG > 试玩候选关卡**，选择 [一波一只召唤师的手写样本](../../Pcg/Examples/summon-interrupt-playtest.json)。开局第 2 秒出现一只紫色召唤师。先把圆圈移开，看橙色读条走满，两侧会各出现一只普通怪。按 R 重开，等橙条出现后覆盖召唤师约 0.3 秒，看到蓝色眩晕标记就移开圆圈，可以看到它原地停留 4 秒。
+打开 **Arena Demo > PCG > 手动试玩候选关卡**，选择 [一波一只召唤师的手写样本](../../Pcg/Examples/summon-interrupt-playtest.json)。开局第 2 秒出现一只紫色召唤师。先把圆圈移开，看橙色读条走满，两侧会各出现一只普通怪。按 R 重开，等橙条出现后覆盖召唤师约 0.3 秒，看到蓝色眩晕标记就移开圆圈，可以看到它原地停留 4 秒。
 
 读驱动逻辑时，从 `BehaviorTreeSystem.OnCreate` 看四个节点的优先级，再看 `OnUpdate` 如何把每只实体自己的 `SummonState` 传给根节点。跟进 `PrioritySelector.Tick` 可以看到每帧何时尝试下一分支、何时停止。施法完成后，`SummonSpawnSystem` 在死亡清理后消费存活施法者的召唤请求。灰盒调参入口在 `SummonComponents.cs` 的 `SummonSkillConfig.Graybox`。
 
 ## 从哪里开始学
 
-PCG 上下文查看入口：**Arena Demo > PCG > 查看生成上下文**。窗口支持填写参数并复制返回 JSON；菜单与 MCP 共用参数和 C# 实现。详见 [生成上下文工具](Docs/生成上下文工具.md)。
+PCG 工作台入口为 **Arena Demo > PCG > 关卡生成与静态校验**。步骤①开窗时自动获取缺失的 Context，空白 Intent 补模板。先确认摘要，展开「上下文参数与原始 JSON」可调参、查看或复制 JSON。修改参数后点击「重新获取上下文」；菜单与 MCP 共用参数和 C# 实现。详见 [生成上下文工具](Docs/生成上下文工具.md)。
 
-PCG 候选校验入口：**Arena Demo > PCG > 校验候选关卡**。输入 Context、Intent 和候选 JSON，得到结构化静态报告及独立输入快照。项目根目录 `Pcg/Examples/` 有错误/修正示例；详见 [操作与验收说明](Docs/PCG候选静态校验.md)。
+工作台步骤②填写需求与 Intent。Intent v2 支持按波怪物数量/占比和跨波数量递增，文字偏好交给 AI 解读。检查约束并复制 AI 生成 Prompt，把外部 AI 返回的候选贴入步骤③。输入检查报告与候选静态报告独立显示。使用方式及三波实际样例见 [Intent 到配置初稿](Docs/Intent到配置初稿.md)。
 
-PCG 初稿入口：**Arena Demo > PCG > 准备配置初稿**。Intent v2 支持按波怪物数量/占比和跨波数量递增，文字偏好交给 AI 解读。先复制经过输入检查的任务给 AI，再校验它的初稿；当前不是编辑器内一键模型调用。使用方式及三波实际样例见 [Intent 到配置初稿](Docs/Intent到配置初稿.md)。
+工作台步骤③粘贴、导入或另存候选 JSON，使用 Context、Intent 校验并保存独立输入快照。报告展示状态和结构化违规，原始 JSON 可展开复制。项目根目录 `Pcg/Examples/` 有错误/修正示例；详见 [操作与验收说明](Docs/PCG候选静态校验.md)。
 
-PCG 有限修复入口：**Arena Demo > PCG > 有限修复**。AI 会话提出修改，C# 保存运行记录、使用固定 Intent/Context 校验，最多接受两次修复提交；通过、重复候选、次数耗尽或输入/工具异常时结束。见 [有限修复的记录与停止](Docs/有限修复的记录与停止.md)。
+工作台步骤④在候选被拒绝时展开。C# 保存运行记录并锁定需求、Intent、Context 和当前候选，使用独立返修候选框提交，最多接受两次修复；每次同步步骤③。通过、重复候选、次数耗尽或输入/工具异常时结束。在「历史返修记录」中按 ID 加载或刷新当前记录，ready 时只能刷新。ready 和终态均可「退出当前返修」，只解除窗口关联，归档、运行状态与剩余次数保留，可按原 ID 恢复。退出后重新静态校验。单次修复通过 MCP/CLI 的 `pcg_prepare_repair` 准备。见 [有限修复的记录与停止](Docs/有限修复的记录与停止.md)。
 
 新 Codex 会话可直接说“使用 `$arena-pcg-draft` 生成关卡初稿”。项目根目录的 [AGENTS.md](../../AGENTS.md) 指向共享 [skill](../../.agents/skills/arena-pcg-draft/SKILL.md)，无需携带旧聊天记录。需要可用的 Unity Pipeline 连接才能取得当前 Context 和真实校验报告。
 
@@ -54,9 +54,9 @@ PCG 有限修复入口：**Arena Demo > PCG > 有限修复**。AI 会话提出�
 
 ## PCG 边界
 
-### 试玩候选关卡
+### 手动试玩候选关卡
 
-在编辑模式打开 **Arena Demo > PCG > 试玩候选关卡**，选择候选 JSON。可以用[有限修复通过的三波样本](../../Pcg/RepairRuns/b415df1025db454dac838587982d6529/attempt-02/candidate.json)。编辑器读取文件快照，在 ArenaDemo 场景用当前怪物表、场地参数和默认种子开局。要确认候选符合原始需求，可对照同一轮的静态报告。
+在编辑模式打开 **Arena Demo > PCG > 手动试玩候选关卡**，选择候选 JSON。可以用[有限修复通过的三波样本](../../Pcg/RepairRuns/b415df1025db454dac838587982d6529/attempt-02/candidate.json)。编辑器读取文件快照，在 ArenaDemo 场景用当前怪物表、场地参数和场景默认种子开局。工作台步骤③静态通过且指纹匹配时，也可点击「手动进局试玩」，输入复检通过后使用工作台快照和 Context 种子；种子为 0 时 Runtime 使用 1。两种入口均使用 ArenaDemo 场景绑定配置。
 
 移动鼠标控制圆圈。用这个样本观察刷怪时，可以把圆圈放在基地中央。按 R 或点「重新开始」会重新运行同一份候选，文件改动后重新从菜单选择即可载入新版。停止播放后，可通过 **Arena Demo > Open Playable Scene** 和普通 Play 进入正式关卡。
 
@@ -64,9 +64,9 @@ PCG 有限修复入口：**Arena Demo > PCG > 有限修复**。AI 会话提出�
 
 2026-11-22 首次实测使用默认种子 20260918、基地血量 200、圆圈守在中央，以 3 倍速运行。三波在对局时间 5.0977、20.0502、35.0023 秒首次被观察到，类型与数量均符合预期。第三波出现时累计生成 84 只，已消灭 29 只。候选的 R 键重开、普通入口的两波对局，以及 130 项 EditMode 和 2 项 PlayMode 测试均通过。
 
-### 自动验证候选波次
+### 仅核对刷怪波次
 
-在编辑模式打开 **Arena Demo > PCG > 验证候选波次**，选取候选 JSON 并填写种子，点击「开始验证」。Unity 会进入 ArenaDemo 场景，以该种子开局，自动把圆圈放在基地中央。全部波次核对结束后退出播放，点击「刷新结果」查看报告。手动操作关卡请使用上面的「试玩候选关卡」。
+在编辑模式打开 **Arena Demo > PCG > 候选自动运行观察**，选择「仅核对刷怪波次」，选取本地候选 JSON 并填写正整数种子，点击「开始验证」。Unity 会进入 ArenaDemo 场景，以该种子开局，自动把圆圈放在基地中央。全部波次核对结束后退出播放，窗口显示波次摘要，可点击「刷新结果」或展开原始报告 JSON。手动操作关卡请使用上面的「手动试玩候选关卡」。
 
 预期来自输入 JSON。每波的计划时间是各波等待秒数的累计值，预期数量按怪物 ID 汇总。实际值在刷怪系统完成每一波时采集，此时新生实体还没移动或受伤。报告中的 `waveIndex` 从 0 开始，`actualTime` 是对局秒数，允许一帧的时间差。`observed` 为 false 表示这一波还没有观测值。
 
@@ -74,9 +74,9 @@ AI 可以用 `pcg_start_wave_check(candidateJson, seed)` 开始，等 Unity 切�
 
 第一次手动操作可以选[四波候选](../../Pcg/ValidationRuns/8a02fa25947f4a958131ef240a57b3ba/candidate.json)，种子填 `71`。第四波计划在对局第 50 秒生成，包含 42 只普通怪和 6 只快速怪。打开新报告的 `waves[3]`，对照 `expected` 和 `actual` 两列。之前的[四波实机报告](../../Pcg/PlayRuns/20261123T090540978-2c0a1cc8/report.json)可作参考。
 
-### 用同一份候选观察完整对局
+### 跑完整局观察胜负
 
-在 Unity 编辑器**顶部主菜单**打开 **Arena Demo > PCG > 观察候选整局**。选择上面的四波候选，种子仍填 `71`，点击「开始整局观察」。最后一波出现后继续看，直到基地被摧毁或场上怪物全部被消灭。Unity 自动退出播放后点「刷新结果」。AI 可调用 `pcg_start_match_observation(candidateJson, seed)`，再通过与波次验证相同的 `pcg_get_wave_check(runId)` 取回报告。
+在 Unity 编辑器**顶部主菜单**打开 **Arena Demo > PCG > 候选自动运行观察**，选择「跑完整局观察胜负」。选择上面的四波候选，种子仍填 `71`，点击「开始整局观察」。也可从工作台步骤③点击「送入自动运行观察」，输入复检通过后预填快照及 Context 种子，默认选中整局模式，等用户确认后手动开始。种子为 0 时须填写正整数；需要更换来源时点击「改用本地 JSON 文件」。最后一波出现后继续看，直到基地被摧毁或场上怪物全部被消灭。Unity 自动退出播放后查看战报摘要（波次状态、胜负、耗时、基地血量、出生、击杀、剩余），可刷新或展开原始报告 JSON。AI 可调用 `pcg_start_match_observation(candidateJson, seed)`，再通过与波次验证相同的 `pcg_get_wave_check(runId)` 取回报告。
 
 读报告时可以依次回答三个问题。
 
@@ -84,7 +84,7 @@ AI 可以用 `pcg_start_wave_check(candidateJson, seed)` 开始，等 Unity 切�
 2. `waveStatus` 跟踪关卡配置中各波敌人的生成。技能召唤的敌人不参与逐波核对。最后一波按配置出现时即可为 `passed`，此时对局可能还在进行。如果基地在后续波次出现前失守，剩余波次缺少实测，值为 `incomplete`。
 3. `match.observed` 为真时，`match.outcome` 是该次实际胜负。`baseHealth` / `baseMaxHealth` 是终局基地血量，`elapsedSeconds` 是对局秒数。`spawned` 累计已生成的波次敌人。`killed` 和 `remaining` 分别统计累计击杀和终局存活的敌人，均包含技能召唤产生的敌人。当前策略 `center-hold-v1` 全程把攻击圆放在基地中央。对比结果时还可以查看同目录 `request.json` 中的种子、Unity 版本、玩法程序集标识和怪物表指纹。
 
-**连着读两步代码时**，先在 [CandidateWaveWindow.cs](Editor/Pcg/CandidateWaveWindow.cs) 找两个 `MenuItem` 和 `StartRun()`，看同一个窗口如何把所选文件和种子传到不同入口。再到 [CandidateWaveRun.cs](Editor/Pcg/CandidateWaveRun.cs) 找 `OnWaveSpawned`，沿 `Observe()` 去看[预期和实测如何对照](Editor/Pcg/CandidateWaveVerifier.cs)，最后回到 `CandidateWaveRun.Update()` 和 `CompleteMatch()` 看谁决定结束观察。Test Runner 里的 `ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart` 写死三波归档样本，方便发现今后改坏了原有行为。日常换候选从顶部主菜单进入。
+**连着读两步代码时**，先在 [CandidateWaveWindow.cs](Editor/Pcg/CandidateWaveWindow.cs) 找 `MenuItem`、`OpenSnapshot()` 和 `StartRun()`，看同一个窗口如何把工作台快照或所选文件、种子传到对应模式入口。再到 [CandidateWaveRun.cs](Editor/Pcg/CandidateWaveRun.cs) 找 `OnWaveSpawned`，沿 `Observe()` 去看[预期和实测如何对照](Editor/Pcg/CandidateWaveVerifier.cs)，最后回到 `CandidateWaveRun.Update()` 和 `CompleteMatch()` 看谁决定结束观察。Test Runner 里的 `ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart` 写死三波归档样本，方便发现今后改坏了原有行为。日常换候选从顶部主菜单进入。
 
 同一份四波候选和种子 `71` 有两份可直接打开的记录。[波次报告](../../Pcg/PlayRuns/20261124T075556382-dbc742cb/report.json)在第 50.02 秒记录了最后一波。[整局报告](../../Pcg/PlayRuns/20261124T075416734-3edf7c74/report.json)记录了第 66.35 秒基地失守，当时累计出生 118 只、击杀 116 只、存活 2 只。另一个专门构造的[五波快速怪样本](../../Pcg/PlayRuns/20261124T075707655-7932026d/report.json)在第三波后失守，可对照最后两波的 `observed=false`。
 

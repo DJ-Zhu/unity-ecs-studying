@@ -16,4 +16,4 @@
 
 ## 复现
 
-在 Unity 顶部进入 **Arena Demo > PCG > 观察候选整局**，选择[初稿](draft-candidate.json)或[修复候选](repaired-candidate.json)，种子填 `20260918`。点「开始整局观察」，等返回编辑模式后点「刷新结果」。两次运行的原始环境保存在 [初稿 request.json](../../PlayRuns/20261124T094121950-0f36f4b4/request.json) 和 [修复版 request.json](../../PlayRuns/20261124T094303274-79ecfcbb/request.json)，包括策略、Unity 版本、玩法程序集标识和怪物表指纹。同目录的 `scene-config.json` 保存场景参数。每次报告记录实际帧时间，耗时和终局血量以该次运行为准。
+在 Unity 顶部进入 **Arena Demo > PCG > 候选自动运行观察**，选择「跑完整局观察胜负」模式，选择[初稿](draft-candidate.json)或[修复候选](repaired-candidate.json)，种子填 `20260918`。点「开始整局观察」，等返回编辑模式后点「刷新结果」。两次运行的原始环境保存在 [初稿 request.json](../../PlayRuns/20261124T094121950-0f36f4b4/request.json) 和 [修复版 request.json](../../PlayRuns/20261124T094303274-79ecfcbb/request.json)，包括策略、Unity 版本、玩法程序集标识和怪物表指纹。同目录的 `scene-config.json` 保存场景参数。每次报告记录实际帧时间，耗时和终局血量以该次运行为准。

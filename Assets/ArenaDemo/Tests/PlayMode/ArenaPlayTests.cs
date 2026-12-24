@@ -321,8 +321,8 @@ namespace ArenaDemo.Tests
             }
         }
 
-        // 固定样本回归，覆盖三波归档与重开。要换候选和种子，请从顶部 Arena Demo > PCG
-        // 打开「验证候选波次」或「观察候选整局」，两个入口都在 CandidateWaveWindow。
+        // 固定样本回归，覆盖三波归档与重开。要换候选和种子，请打开 Arena Demo > PCG > 候选自动运行观察。
+        // 在 CandidateWaveWindow 中选择「仅核对刷怪波次」或「跑完整局观察胜负」。
         [UnityTest]
         public IEnumerator ArchivedCandidateSpawnsByTypeAndTimeAndSurvivesRestart()
         {
